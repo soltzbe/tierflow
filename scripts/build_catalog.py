@@ -117,9 +117,9 @@ def category_links(page: str):
     return found
 
 NON_ENGLISH_MARKERS = re.compile(
-    r"\\b(de|del|los|las|una|para|con|que|por|pel[ií]culas|juegos|"
+    r"\b(de|del|los|las|una|para|con|que|por|pel[ií]culas|juegos|"
     r"personajes|filmes|tierliste|alle|der|die|das|und|mit|für|"
-    r"des|les|une|avec|dans|pour|sur|et)\\b", re.I
+    r"des|les|une|avec|dans|pour|sur|et)\b", re.I
 )
 
 def is_english_title(title: str) -> bool:
