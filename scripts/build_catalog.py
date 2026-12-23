@@ -39,8 +39,7 @@ BLOCKED_TITLE = re.compile(
 )
 NON_ENGLISH_CATEGORY = re.compile(
     r"\b(brasil|espa[nñ]a|france|germany|japan|russia|mexico|"
-    r"argentina|chile|india|philippines|saudi arabia|"
-    r"united kingdom|canada)\b", re.I
+    r"argentina|chile|india|philippines|saudi arabia)\b", re.I
 )
 NON_LATIN = re.compile(r"[^\x00-\x7f\u00a0-\u024f]")
 COUNT_PREFIX = re.compile(r"^\s*([\d,]+)\s+(.+?)\s*$")
@@ -117,10 +116,17 @@ def category_links(page: str):
         found[slug] = label
     return found
 
+NON_ENGLISH_MARKERS = re.compile(
+    r"\\b(de|del|los|las|una|para|con|que|por|pel[ií]culas|juegos|"
+    r"personajes|filmes|tierliste|alle|der|die|das|und|mit|für|"
+    r"des|les|une|avec|dans|pour|sur|et)\\b", re.I
+)
+
 def is_english_title(title: str) -> bool:
-    if NON_LATIN.search(title):
+    if NON_LATIN.search(title) or NON_ENGLISH_MARKERS.search(title):
         return False
-    # Reject obvious non-English title/category labels; keep proper names.
+    # A lightweight title-level heuristic; category language filtering is also
+    # applied. Ambiguous proper names are retained rather than guessed at.
     words = re.findall(r"[A-Za-z]+", title)
     return bool(words) and sum(len(w) for w in words) / max(1, len(title)) > 0.35
 
