@@ -109,16 +109,35 @@
 #webResults .gsc-results .gsc-cursor-box{padding:10px 0}
 #webResults .gsc-results .gsc-cursor-box .gsc-cursor-page{background:transparent;color:var(--text)}
 
-/* Keep readable labels visible and allow manual fixes without changing URLs. */
+/* Keep the automatically formatted item names readable. */
 .item-meta strong{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.35}
-.item-meta-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
-.rename-item{border:0;padding:2px 4px;background:transparent;color:var(--accent);font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:2px}
-.rename-item[hidden]{display:none}
-.item-name-input{width:100%;min-width:0;padding:10px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;color:var(--text);font:inherit}
-.original-item-name{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-#itemNameForm label{font-size:13px;font-weight:700}
 
 .search-connection{font-size:12px;color:var(--muted);margin:10px 2px 5px}
 
 /* Organic results are rendered in the filtered TierFlow grid; keep Google pagination, ads and attribution. */
 #webResults .gsc-webResult.gsc-result{display:none!important}
+
+/* A results-only Search Element can inherit an Overlay layout from its engine.
+   Keep its pagination and attribution in the normal page flow, never in a modal. */
+#webResults .gsc-results-wrapper-overlay{
+  position:static!important;inset:auto!important;width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+  overflow:visible!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+  background:transparent!important;z-index:auto!important;transition:none!important;
+}
+#webResults .gsc-results-wrapper-overlay:not(.gsc-results-wrapper-visible){display:none!important}
+#webResults .gsc-results-wrapper-overlay.gsc-results-wrapper-visible{display:block!important;visibility:visible!important;opacity:1!important}
+#webResults .gsc-modal-background-image,#webResults .gsc-results-close-btn{display:none!important}
+#webResults .gsc-results,#webResults .gsc-resultsbox-visible{width:100%;background:transparent}
+#webResults .gsc-above-wrapper-area{border:0;padding:0;margin:0}
+#webResults .gsc-result-info,#webResults .gsc-orderby{display:none!important}
+#webResults .gsc-results .gsc-cursor-box{margin:10px 0 4px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#webResults .gsc-results .gsc-cursor-box .gsc-cursor-page{display:inline-block;padding:5px 8px;margin:0;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);font-size:12px}
+#webResults .gsc-results .gsc-cursor-box .gsc-cursor-current-page{background:var(--text);color:var(--bg);font-weight:800}
+#webResults .gsc-results .gsc-cursor-box .gsc-cursor-page:hover{border-color:var(--accent)}
+#webResults .gsc-find-more-on-google{font-size:11px}
+#webResults .gsc-find-more-on-google a{color:var(--muted)}
+#localCatalog[hidden]{display:none!important}
+
+/* Extra scrolling room when the last queue row reaches the viewport edge. */
+.workspace{padding-bottom:calc(clamp(48px, 8vh, 88px) + env(safe-area-inset-bottom, 0px))}

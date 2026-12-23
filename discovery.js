@@ -106,9 +106,9 @@
   // Unknown item counts are never displayed as matches. Every displayed
   // result has an observed count and is rechecked by the importer on open.
   function webMatches(results, library, options = {}) {
-    const {category='', min=15, max=75, sort='recommended', query=''} = options;
+    const {category='', min=15, max=75, sort='recommended', query='', visibleLibrary=library} = options;
     const known = new Map(library.map(cleanItem).filter(Boolean).map(item => [templateId(item.url),item]));
-    const local = matching(library,{query,category,min,max,sort});
+    const local = matching(visibleLibrary,{query,category,min,max,sort});
     const ids = new Set(local.map(item=>templateId(item.url)));
     const titles = new Set(local.map(item=>titleKey(cleanTitle(item.title))));
     const candidates=[];

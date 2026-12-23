@@ -5,7 +5,7 @@
   const NAME='tierflow-web';
   const ID_KEY='tierflow-search-engine-id';
   const validId = value=>/^[a-zA-Z0-9_:-]{5,100}$/.test(value);
-  function create({discovery,libraryItems,catalogOptions,openTemplate}) {
+  function create({discovery,libraryItems,visibleLibraryItems=libraryItems,catalogOptions,openTemplate}) {
     const $=selector=>document.querySelector(selector);
     const settings=$('#searchSettings'), field=$('#searchEngineId');
     const settingsStatus=$('#searchSettingsStatus'), button=$('#webSearchButton');
@@ -35,7 +35,7 @@
         return;
       }
       if(options.max<options.min){status.textContent='Maximum items must be at least the minimum.';return;}
-      const matches=discovery.webMatches(lastResults,libraryItems(),options);
+      const matches=discovery.webMatches(lastResults,libraryItems(),{...options,visibleLibrary:visibleLibraryItems()});
       status.textContent=`${matches.length} of ${lastResults.length} indexed templates match on this page · ${options.min}–${Number.isFinite(options.max)?options.max:'unlimited'} items. Uncounted, duplicate and excluded results are hidden.`;
       if(!matches.length){
         const message=document.createElement('p');message.className='catalog-empty';
@@ -101,7 +101,7 @@
             const initialize=()=>{
               try{
                 root.google.search.cse.element.render({div:'webResults',tag:'searchresults-only',gname:NAME,
-                  attributes:{safeSearch:'active',webSearchSafesearch:'active',lr:'lang_en',webSearchResultSetSize:'filtered_cse',resultSetSize:'filtered_cse',autoSearchOnLoad:false}});
+                  attributes:{mobileLayout:'disabled',enableOrderBy:false,enableImageSearch:false,safeSearch:'active',webSearchSafesearch:'active',lr:'lang_en',webSearchResultSetSize:'filtered_cse',resultSetSize:'filtered_cse',autoSearchOnLoad:false}});
                 const api=root.google.search.cse.element.getElement(NAME);
                 if(!api) throw new Error('Search Engine ID did not initialize.');
                 clearTimeout(timeout);resolve(api);
@@ -162,7 +162,7 @@
       // results without requesting another page from the provider.
       if(query!==liveQuery)debounceTimer=setTimeout(search,700);
     });
-    return {refresh};
+    return {refresh, connected:Boolean(engineId)};
   }
   root.TierFlowWebSearch={create};
 })(window);

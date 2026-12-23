@@ -31,32 +31,11 @@
   const IMPORT_ENDPOINT = `${WORKER_BASE}/api/import`;
   const IMAGE_PROXY_ENDPOINT = `${WORKER_BASE}/api/image`;
   const itemNames=window.TierFlowNames;
-  let editingItemId=null;
   function sanitizeImages(images){ return itemNames.imageItems(images); }
-  function currentItem(){
-    return (selectedRankedId?state.ranked.find(entry=>entry.item.id===selectedRankedId)?.item:null)||state.remaining[0]||null;
-  }
   function itemTooltip(item){
     const original=item.sourceFilename||item.originalName;
     return original&&original!==item.name?`${item.name} — original: ${original}`:item.name;
   }
-  function openItemNameEditor(){
-    const item=currentItem(); if(!item)return;
-    editingItemId=item.id;
-    $('#itemNameInput').value=item.name;
-    $('#originalItemName').textContent=item.sourceFilename||item.originalName||'Not provided';
-    $('#itemNameDialog').showModal();
-    $('#itemNameInput').focus();$('#itemNameInput').select();
-  }
-  function saveItemName(event){
-    event.preventDefault();
-    const item=state.remaining.find(item=>item.id===editingItemId)||state.ranked.find(entry=>entry.item.id===editingItemId)?.item;
-    const value=$('#itemNameInput').value.replace(/\s+/g,' ').trim();
-    if(!value){$('#itemNameInput').setCustomValidity('Enter a name.');$('#itemNameInput').reportValidity();return;}
-    if(item){item.name=value;setStatus(`Renamed item to ${value}.`);}
-    $('#itemNameDialog').close();editingItemId=null;render();
-  }
-
   function rerankItem(itemId){
     const entry=state.ranked.find(entry=>entry.item.id===itemId);
     if(!entry)return;
@@ -241,7 +220,7 @@ function render(){
     $('#workspace').hidden=!(current||done); $('#title').textContent=state.title||'Imported Tier List'; $('#progress').textContent=`${done} / ${total}`; $('#progressFill').style.width=`${total?Math.round(done/total*100):0}%`;
     const source=$('#source'); source.href=state.source||'#'; source.textContent=state.source||''; source.hidden=!state.source;
     const currentImg=$('#currentImg'); currentImg.src=current?.src||''; currentImg.alt=current?.name||'No remaining item'; currentImg.hidden=!current;
-    $('#currentHeading').textContent=current?.name||(total?'All items ranked':'No items');$('#currentHeading').title=current?itemTooltip(current):'';$('#renameItem').hidden=!current; $('#itemIndex').textContent=current?(selectedEntry?`Currently in ${state.tiers[selectedEntry.tier]?.name||'tier'}`:`${done+1} of ${total}`):'';
+    $('#currentHeading').textContent=current?.name||(total?'All items ranked':'No items');$('#currentHeading').title=current?itemTooltip(current):'';$('#itemIndex').textContent=current?(selectedEntry?`Currently in ${state.tiers[selectedEntry.tier]?.name||'tier'}`:`${done+1} of ${total}`):'';
     $('#undo').disabled=state.history.length===0; $('#skip').disabled=selectedEntry?false:state.remaining.length<2; $('#shuffle').disabled=state.remaining.length<2; updateShortcutLabels();
 
     const tierButtons=$('#tierButtons'); tierButtons.replaceChildren();
@@ -350,8 +329,6 @@ function render(){
         throw new Error('This template did not pass the discovery content filters.');
       }
       // Never replace the current board until the incoming template passes validation.
-      if($('#itemNameDialog').open)$('#itemNameDialog').close();
-      editingItemId=null;
       state.title=data.title||'Imported Tier List';
       state.source=data.source||tierMakerUrl;
       state.tiers=discovery.defaultTiers(palette);
@@ -400,6 +377,10 @@ function render(){
   }
   const libraryItems=()=>[...catalogState.all,...catalogState.pasted];
   let webSearch = null;
+  // A keyword search shows indexed results, not the starter library.
+  // Explicitly pasted templates remain available as an optional fallback.
+  const usingWebSearch=()=>Boolean(webSearch?.connected && catalogEl.search.value.trim());
+  const visibleLibraryItems=()=>usingWebSearch()?catalogState.pasted:libraryItems();
 
   function renderCatalog() {
     if (!catalogEl.grid) return;
@@ -407,26 +388,32 @@ function render(){
     $('#fullSearch').href = discovery.searchUrl(query);
     $('#filteredSearch').href = discovery.filteredSearchUrl(query);
     webSearch?.refresh();
+    const localCatalog = $('#localCatalog');
+    const webOnly = usingWebSearch();
     const category = catalogEl.category.value;
     const min = Math.max(1, Number(catalogEl.min.value) || 1);
     const max = catalogEl.max.value.trim() === '' ? Infinity : Number(catalogEl.max.value);
     if (Number.isFinite(max) && max < min) {
       catalogEl.max.setCustomValidity('Maximum must be greater than or equal to minimum.');
       catalogEl.max.reportValidity();
+      localCatalog.hidden = webOnly;
       catalogEl.count.textContent = 'Check your item-count range';
       catalogEl.grid.innerHTML = '<div class="catalog-empty">Maximum items must be at least the minimum.</div>';
       return;
     }
     catalogEl.max.setCustomValidity('');
-    const items = discovery.matching([...catalogState.all, ...catalogState.pasted], {
+    const items = discovery.matching(visibleLibraryItems(), {
       query, category, min, max, sort: catalogEl.sort.value
     });
-    const total = catalogState.all.length + catalogState.pasted.length;
-    catalogEl.count.textContent = catalogState.loaded || total
-      ? `${items.length.toLocaleString()} starter/pasted matches · ${total.toLocaleString()} local entries`
-      : 'Template library unavailable';
+    const total = visibleLibraryItems().length;
+    localCatalog.hidden = webOnly && !items.length;
+    catalogEl.count.textContent = webOnly
+      ? `${items.length.toLocaleString()} pasted templates match`
+      : catalogState.loaded || total
+        ? `${items.length.toLocaleString()} suggested templates`
+        : 'Template library unavailable';
     if (!items.length) {
-      catalogEl.grid.innerHTML = '<div class="catalog-empty">No matches in the starter library. Connected web search will show additional matching templates below.</div>';
+      catalogEl.grid.innerHTML = webOnly ? '' : '<div class="catalog-empty">No matching suggestions. Try a different item range or search for a template.</div>';
       return;
     }
     catalogEl.grid.innerHTML = items.map(item => {
@@ -524,18 +511,9 @@ function render(){
     control.addEventListener('change', renderCatalog);
   });
 
-  $('#renameItem').addEventListener('click',openItemNameEditor);
-  $('#itemNameForm').addEventListener('submit',saveItemName);
-  $('#cancelItemName').addEventListener('click',()=>$('#itemNameDialog').close());
-  $('#itemNameDialog').addEventListener('close',()=>{editingItemId=null;$('#itemNameInput').setCustomValidity('');});
-  $('#itemNameInput').addEventListener('input',()=>$('#itemNameInput').setCustomValidity(''));
-  $('#resetItemName').addEventListener('click',()=>{
-    const item=state.remaining.find(item=>item.id===editingItemId)||state.ranked.find(entry=>entry.item.id===editingItemId)?.item;
-    if(item){$('#itemNameInput').value=itemNames.formatName(item.originalName,item.name);$('#itemNameInput').setCustomValidity('');}
-  });
   $('#importForm').addEventListener('submit',importTemplate);$('#downloadPng').addEventListener('click',downloadTierList);$('#undo').addEventListener('click',undo);$('#skip').addEventListener('click',skip);$('#shuffle').addEventListener('click',shuffleRemaining);$('#editTiers').addEventListener('click',openTierEditor);$('#addTier').addEventListener('click',addTier);$('#saveTiers').addEventListener('click',saveTiers);
   document.addEventListener('keydown',event=>{if(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)||document.querySelector('dialog[open]'))return;const key=event.key.toLowerCase();const skipKey=getSkipKey();if(key===skipKey){event.preventDefault();skip();return}if(event.key>='1'&&event.key<='9'){const i=Number(event.key)-1;if(state.tiers[i]){event.preventDefault();rank(i)}return}if(key==='z'){event.preventDefault();undo();return}if(key==='s'){event.preventDefault();skip()}});
-  webSearch = window.TierFlowWebSearch.create({discovery,libraryItems,catalogOptions,openTemplate:openDiscoveredTemplate});
+  webSearch = window.TierFlowWebSearch.create({discovery,libraryItems,visibleLibraryItems,catalogOptions,openTemplate:openDiscoveredTemplate});
   render();
   loadCatalog();
 })();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="A focused, ad-free tier list ranking interface.">
   <title>TierFlow</title>
-  <link rel="stylesheet" href="styles.css?v=live-cse-2">
+  <link rel="stylesheet" href="styles.css?v=ui-cleanup-1">
 </head>
 <body>
   <main class="shell">
@@ -85,12 +85,15 @@
         <p id="pasteStatus" role="status" aria-live="polite">Results with visible item counts can be filtered here. Nothing is uploaded or saved.</p>
         <button class="btn subtle" id="clearResults" type="button" hidden>Clear pasted results</button>
       </div>
-      <div class="discovery-meta">
-        <span id="catalogCount" aria-live="polite">Loading templates…</span>
-        <span class="filter-note">Count limits · English title screening · NSFW/anime/waifu and gibberish filters · Duplicate grouping</span>
-      </div>
-      <div class="template-grid" id="templateGrid" aria-live="polite">
-        <div class="catalog-empty">Loading the template library…</div>
+      <div id="localCatalog">
+        <div class="discovery-meta">
+          <span id="catalogCount" aria-live="polite">Loading templates…</span>
+          <span class="filter-note">Count limits · English title screening · NSFW/anime/waifu and gibberish filters · Duplicate grouping</span>
+        </div>
+        <div class="template-grid" id="templateGrid" aria-live="polite">
+          <div class="catalog-empty">Loading the template library…</div>
+        </div>
+        <p class="catalog-footnote" id="catalogFootnote">Curated public template links and pasted results. Title-based filters are approximate; review templates before opening.</p>
       </div>
       <section class="web-search-section" id="webSearchSection" aria-labelledby="webSearchHeading" hidden>
         <h2 id="webSearchHeading">Matching web templates</h2>
@@ -98,7 +101,6 @@
         <div id="webMatchesGrid" aria-live="polite"></div>
         <div id="webResults"></div>
       </section>
-      <p class="catalog-footnote" id="catalogFootnote">Curated public template links and pasted results. Title-based filters are approximate; review templates before opening.</p>
     </section>
 
     <section class="workspace" id="workspace" hidden>
@@ -126,7 +128,7 @@
             <div class="imagebox"><img id="currentImg" alt="Current item"></div>
             <div class="item-meta">
               <strong id="currentHeading">Current item</strong>
-              <div class="item-meta-actions"><span id="itemIndex" class="muted"></span><button id="renameItem" class="rename-item" type="button" hidden>Edit name</button></div>
+              <span id="itemIndex" class="muted"></span>
             </div>
             <div class="vote-actions">
               <div class="tier-grid" id="tierButtons" aria-label="Choose a tier"></div>
@@ -156,23 +158,11 @@
     </form>
   </dialog>
 
-  <dialog id="itemNameDialog" class="dialog">
-    <form class="dialog-card" id="itemNameForm">
-      <div class="dialog-heading"><h2>Edit item name</h2><button class="icon-btn" id="cancelItemName" type="button" aria-label="Cancel">×</button></div>
-      <label for="itemNameInput">Display name</label>
-      <input id="itemNameInput" class="item-name-input" type="text" maxlength="140" required autocomplete="off">
-      <p class="original-item-name"><span>Original: </span><span id="originalItemName"></span></p>
-      <div class="controls dialog-actions">
-        <button id="resetItemName" class="btn subtle" type="button">Use suggested name</button>
-        <button class="btn primary" type="submit">Save</button>
-      </div>
-    </form>
-  </dialog>
 
   <script src="item-names.js?v=names-1"></script>
-  <script src="discovery.js?v=live-cse-2"></script>
+  <script src="discovery.js?v=ui-cleanup-1"></script>
   <script src="search-config.js?v=live-cse-1"></script>
-  <script src="web-search.js?v=live-cse-3"></script>
-  <script src="app.js?v=search-4"></script>
+  <script src="web-search.js?v=ui-cleanup-1"></script>
+  <script src="app.js?v=ui-cleanup-1"></script>
 </body>
 </html>

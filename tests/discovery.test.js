@@ -106,3 +106,11 @@ test('realistic indexed dog snippets yield eligible matches even with highlighte
   assert.deepEqual(d.webMatches(results,[],{query:'dog'}).map(x=>x.itemCount),[17,28]);
   assert.deepEqual(d.webMatches(results,[],{query:'dog',min:20,max:30}).map(x=>x.itemCount),[28]);
 });
+
+test('hidden starter suggestions do not suppress matching web results',()=>{
+  const known={title:'Dog Breeds',category:'Animals',itemCount:30,url:'https://tiermaker.com/create/dog-breeds-42'};
+  const result={titleNoFormatting:'Create a Dog Breeds Tier List - TierMaker',url:known.url,contentNoFormatting:'Explore the Dog Breeds tier list.'};
+  assert.deepEqual(d.webMatches([result],[known],{query:'dog'}),[]);
+  assert.deepEqual(d.webMatches([result],[known],{query:'dog',visibleLibrary:[]}).map(x=>x.itemCount),[30]);
+  assert.deepEqual(d.webMatches([result],[known],{query:'dog',visibleLibrary:[known]}),[]);
+});
