@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="A focused, ad-free tier list ranking interface.">
   <title>TierFlow</title>
-  <link rel="stylesheet" href="styles.css?v=discovery-3">
+  <link rel="stylesheet" href="styles.css?v=names-1">
 </head>
 <body>
   <main class="shell">
@@ -124,7 +124,7 @@
             <div class="imagebox"><img id="currentImg" alt="Current item"></div>
             <div class="item-meta">
               <strong id="currentHeading">Current item</strong>
-              <span id="itemIndex" class="muted"></span>
+              <div class="item-meta-actions"><span id="itemIndex" class="muted"></span><button id="renameItem" class="rename-item" type="button" hidden>Edit name</button></div>
             </div>
             <div class="vote-actions">
               <div class="tier-grid" id="tierButtons" aria-label="Choose a tier"></div>
@@ -154,9 +154,23 @@
     </form>
   </dialog>
 
+  <dialog id="itemNameDialog" class="dialog">
+    <form class="dialog-card" id="itemNameForm">
+      <div class="dialog-heading"><h2>Edit item name</h2><button class="icon-btn" id="cancelItemName" type="button" aria-label="Cancel">×</button></div>
+      <label for="itemNameInput">Display name</label>
+      <input id="itemNameInput" class="item-name-input" type="text" maxlength="140" required autocomplete="off">
+      <p class="original-item-name"><span>Original: </span><span id="originalItemName"></span></p>
+      <div class="controls dialog-actions">
+        <button id="resetItemName" class="btn subtle" type="button">Use suggested name</button>
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="item-names.js?v=names-1"></script>
   <script src="discovery.js?v=discovery-3"></script>
   <script src="search-config.js?v=discovery-3"></script>
   <script src="web-search.js?v=discovery-3"></script>
-  <script src="app.js?v=discovery-3"></script>
+  <script src="app.js?v=names-1"></script>
 </body>
 </html>

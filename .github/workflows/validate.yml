@@ -33,4 +33,5 @@ jobs:
           node --check discovery.js
           node --check web-search.js
           node --check search-config.js
-          node --test tests/discovery.test.js
+          node --check item-names.js
+          node --test tests/*.test.js

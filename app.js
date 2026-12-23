@@ -30,8 +30,32 @@
   const WORKER_BASE = 'https://tierflow-importer.marcusoltzberg-4a1.workers.dev';
   const IMPORT_ENDPOINT = `${WORKER_BASE}/api/import`;
   const IMAGE_PROXY_ENDPOINT = `${WORKER_BASE}/api/image`;
-  function basename(url){ try{const part=new URL(url).pathname.split('/').pop()||'item';return decodeURIComponent(part).replace(/[-_]+/g,' ').replace(/\.[^.]+$/,'').slice(0,70)}catch{return 'item'} }
-  function sanitizeImages(images){ return [...new Set((images||[]).filter(Boolean))].map((src,i)=>({id:`i${i}`,src,name:basename(src)})); }
+  const itemNames=window.TierFlowNames;
+  let editingItemId=null;
+  function sanitizeImages(images){ return itemNames.imageItems(images); }
+  function currentItem(){
+    return (selectedRankedId?state.ranked.find(entry=>entry.item.id===selectedRankedId)?.item:null)||state.remaining[0]||null;
+  }
+  function itemTooltip(item){
+    const original=item.sourceFilename||item.originalName;
+    return original&&original!==item.name?`${item.name} — original: ${original}`:item.name;
+  }
+  function openItemNameEditor(){
+    const item=currentItem(); if(!item)return;
+    editingItemId=item.id;
+    $('#itemNameInput').value=item.name;
+    $('#originalItemName').textContent=item.sourceFilename||item.originalName||'Not provided';
+    $('#itemNameDialog').showModal();
+    $('#itemNameInput').focus();$('#itemNameInput').select();
+  }
+  function saveItemName(event){
+    event.preventDefault();
+    const item=state.remaining.find(item=>item.id===editingItemId)||state.ranked.find(entry=>entry.item.id===editingItemId)?.item;
+    const value=$('#itemNameInput').value.replace(/\s+/g,' ').trim();
+    if(!value){$('#itemNameInput').setCustomValidity('Enter a name.');$('#itemNameInput').reportValidity();return;}
+    if(item){item.name=value;setStatus(`Renamed item to ${value}.`);}
+    $('#itemNameDialog').close();editingItemId=null;render();
+  }
 
   function rerankItem(itemId){
     const entry=state.ranked.find(entry=>entry.item.id===itemId);
@@ -217,7 +241,7 @@ function render(){
     $('#workspace').hidden=!(current||done); $('#title').textContent=state.title||'Imported Tier List'; $('#progress').textContent=`${done} / ${total}`; $('#progressFill').style.width=`${total?Math.round(done/total*100):0}%`;
     const source=$('#source'); source.href=state.source||'#'; source.textContent=state.source||''; source.hidden=!state.source;
     const currentImg=$('#currentImg'); currentImg.src=current?.src||''; currentImg.alt=current?.name||'No remaining item'; currentImg.hidden=!current;
-    $('#currentHeading').textContent=current?.name||(total?'All items ranked':'No items'); $('#itemIndex').textContent=current?(selectedEntry?`Currently in ${state.tiers[selectedEntry.tier]?.name||'tier'}`:`${done+1} of ${total}`):'';
+    $('#currentHeading').textContent=current?.name||(total?'All items ranked':'No items');$('#currentHeading').title=current?itemTooltip(current):'';$('#renameItem').hidden=!current; $('#itemIndex').textContent=current?(selectedEntry?`Currently in ${state.tiers[selectedEntry.tier]?.name||'tier'}`:`${done+1} of ${total}`):'';
     $('#undo').disabled=state.history.length===0; $('#skip').disabled=selectedEntry?false:state.remaining.length<2; $('#shuffle').disabled=state.remaining.length<2; updateShortcutLabels();
 
     const tierButtons=$('#tierButtons'); tierButtons.replaceChildren();
@@ -225,7 +249,7 @@ function render(){
 
     const queue=$('#queue'); queue.replaceChildren();
     if(!state.remaining.length){const empty=document.createElement('div');empty.className='queue-empty';empty.textContent=total?'All items ranked.':'No items loaded.';queue.append(empty)}
-    else state.remaining.forEach((item,i)=>{const cell=document.createElement('div');cell.className=`queue-thumb${i===0?' current':''}`;cell.title=item.name;const img=document.createElement('img');img.src=item.src;img.alt=item.name;img.loading=i<10?'eager':'lazy';cell.append(img);queue.append(cell)});
+    else state.remaining.forEach((item,i)=>{const cell=document.createElement('div');cell.className=`queue-thumb${i===0?' current':''}`;cell.title=itemTooltip(item);const img=document.createElement('img');img.src=item.src;img.alt=item.name;img.loading=i<10?'eager':'lazy';cell.append(img);queue.append(cell)});
 
     const board=$('#board'); board.replaceChildren();
     // Grow the LEFT tier-label column when a renamed tier has a longer title.
@@ -243,7 +267,7 @@ function render(){
       row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');const id=e.dataTransfer?.getData('text/plain')||draggedRankedId;if(id)moveRankedItem(id,tierIndex)});
 
       state.ranked.filter(entry=>entry.tier===tierIndex).forEach(entry=>{
-        const cell=document.createElement('button'); cell.type='button'; cell.className=`thumb${selectedRankedId===entry.item.id?' selected':''}`; cell.title=`${entry.item.name} — click to re-rank or drag to another tier`; cell.draggable=true; cell.dataset.itemId=entry.item.id;
+        const cell=document.createElement('button'); cell.type='button'; cell.className=`thumb${selectedRankedId===entry.item.id?' selected':''}`; cell.title=`${itemTooltip(entry.item)} — click to re-rank or drag to another tier`; cell.draggable=true; cell.dataset.itemId=entry.item.id;
         const img=document.createElement('img'); img.src=entry.item.src; img.alt=entry.item.name; img.loading='lazy'; cell.append(img);
         cell.addEventListener('click',()=>rerankItem(entry.item.id));
         cell.addEventListener('dragstart',e=>{draggedRankedId=entry.item.id;cell.classList.add('dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',entry.item.id)}});
@@ -309,11 +333,14 @@ function render(){
     const requestId=++importSequence;
     setStatus(range?'Checking template and item count…':'Importing template…');
     try {
+      const dictionaryReady=itemNames.loadDictionary(fetch);
       const response=await fetch(IMPORT_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:tierMakerUrl})});
       let data;
       try { data=await response.json() } catch { throw new Error(`Importer returned HTTP ${response.status} instead of JSON.`); }
       if(requestId!==importSequence) return;
       if(!response.ok) throw new Error(data.error||'Import failed.');
+      await dictionaryReady;
+      if(requestId!==importSequence)return;
       const images=sanitizeImages(data.images);
       if(!images.length) throw new Error('The importer did not return any candidate images.');
       if(range && (images.length<range.min || images.length>range.max)) {
@@ -323,6 +350,8 @@ function render(){
         throw new Error('This template did not pass the discovery content filters.');
       }
       // Never replace the current board until the incoming template passes validation.
+      if($('#itemNameDialog').open)$('#itemNameDialog').close();
+      editingItemId=null;
       state.title=data.title||'Imported Tier List';
       state.source=data.source||tierMakerUrl;
       state.tiers=discovery.defaultTiers(palette);
@@ -495,8 +524,17 @@ function render(){
     control.addEventListener('change', renderCatalog);
   });
 
+  $('#renameItem').addEventListener('click',openItemNameEditor);
+  $('#itemNameForm').addEventListener('submit',saveItemName);
+  $('#cancelItemName').addEventListener('click',()=>$('#itemNameDialog').close());
+  $('#itemNameDialog').addEventListener('close',()=>{editingItemId=null;$('#itemNameInput').setCustomValidity('');});
+  $('#itemNameInput').addEventListener('input',()=>$('#itemNameInput').setCustomValidity(''));
+  $('#resetItemName').addEventListener('click',()=>{
+    const item=state.remaining.find(item=>item.id===editingItemId)||state.ranked.find(entry=>entry.item.id===editingItemId)?.item;
+    if(item){$('#itemNameInput').value=itemNames.formatName(item.originalName,item.name);$('#itemNameInput').setCustomValidity('');}
+  });
   $('#importForm').addEventListener('submit',importTemplate);$('#downloadPng').addEventListener('click',downloadTierList);$('#undo').addEventListener('click',undo);$('#skip').addEventListener('click',skip);$('#shuffle').addEventListener('click',shuffleRemaining);$('#editTiers').addEventListener('click',openTierEditor);$('#addTier').addEventListener('click',addTier);$('#saveTiers').addEventListener('click',saveTiers);
-  document.addEventListener('keydown',event=>{if(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;const key=event.key.toLowerCase();const skipKey=getSkipKey();if(key===skipKey){event.preventDefault();skip();return}if(event.key>='1'&&event.key<='9'){const i=Number(event.key)-1;if(state.tiers[i]){event.preventDefault();rank(i)}return}if(key==='z'){event.preventDefault();undo();return}if(key==='s'){event.preventDefault();skip()}});
+  document.addEventListener('keydown',event=>{if(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)||document.querySelector('dialog[open]'))return;const key=event.key.toLowerCase();const skipKey=getSkipKey();if(key===skipKey){event.preventDefault();skip();return}if(event.key>='1'&&event.key<='9'){const i=Number(event.key)-1;if(state.tiers[i]){event.preventDefault();rank(i)}return}if(key==='z'){event.preventDefault();undo();return}if(key==='s'){event.preventDefault();skip()}});
   webSearch = window.TierFlowWebSearch.create({discovery,libraryItems,catalogOptions,openTemplate:openDiscoveredTemplate});
   render();
   loadCatalog();

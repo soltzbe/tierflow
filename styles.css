@@ -108,3 +108,12 @@
 #webResults .gsc-control-cse{padding:0;background:transparent;border:0}
 #webResults .gsc-results .gsc-cursor-box{padding:10px 0}
 #webResults .gsc-results .gsc-cursor-box .gsc-cursor-page{background:transparent;color:var(--text)}
+
+/* Keep readable labels visible and allow manual fixes without changing URLs. */
+.item-meta strong{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.35}
+.item-meta-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.rename-item{border:0;padding:2px 4px;background:transparent;color:var(--accent);font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:2px}
+.rename-item[hidden]{display:none}
+.item-name-input{width:100%;min-width:0;padding:10px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;color:var(--text);font:inherit}
+.original-item-name{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#itemNameForm label{font-size:13px;font-weight:700}

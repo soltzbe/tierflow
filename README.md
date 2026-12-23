@@ -4,7 +4,7 @@ TierFlow imports public TierMaker template links into a streamlined ranking inte
 
 ## Ranking and discovery
 
-Every new import starts with S, A, B, C, D, F. The existing tier editor can still rename, recolor, add, or remove tiers. Source tier labels are not used.
+Every new import starts with S, A, B, C, D, F. The existing tier editor can still rename, recolor, add, or remove tiers. Source tier labels are not used. Imported image names are formatted locally: extensions and clearly delimited upload timestamps are removed, separators and camel case are spaced, and recognizable joined English words and common typos are repaired. Use **Edit name** on the current item to correct an uncertain or opaque filename; the actual source URL and original filename are retained. The local word list is derived from the installed SCOWL/Hunspell English lexicon; see `assets/english-words-LICENSE.txt`. No external NLP or AI service is required.
 
 - The paste-a-link importer remains at the top.
 - Search the small, manually curated library. The default item range is **15–75**; both values are editable. Clear the maximum for no upper limit.
