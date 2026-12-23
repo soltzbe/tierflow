@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="A focused, ad-free tier list ranking interface.">
   <title>TierFlow</title>
-  <link rel="stylesheet" href="styles.css?v=live-layout-11">
+  <link rel="stylesheet" href="styles.css?v=discovery-1">
 </head>
 <body>
   <main class="shell">
@@ -21,7 +21,56 @@
       </form>
     </header>
 
-    <p id="status" class="status" role="status" aria-live="polite">Paste a public TierMaker template link to begin.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Paste a public TierMaker template link to begin, or discover a template below.</p>
+
+    <section class="discovery" id="discovery" aria-labelledby="discoverHeading">
+      <div class="discovery-heading">
+        <div>
+          <p class="eyebrow">TIERFLOW EXPLORE</p>
+          <h1 id="discoverHeading">Find your next tier list</h1>
+          <p class="discovery-subtitle">Browse curated public TierMaker templates, then rank them in TierFlow.</p>
+        </div>
+        <button class="btn subtle refresh-catalog" id="refreshCatalog" type="button">Reload catalog</button>
+      </div>
+
+      <div class="discovery-filters">
+        <label class="search-field">
+          <span class="sr-only">Search templates</span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="catalogSearch" type="search" placeholder="Search games, movies, food, music…" autocomplete="off">
+        </label>
+        <label class="filter-field">
+          <span>Category</span>
+          <select id="categoryFilter"><option value="">All categories</option></select>
+        </label>
+        <label class="filter-field count-filter">
+          <span>Minimum items</span>
+          <input id="minItems" type="number" min="1" max="3000" value="15" inputmode="numeric">
+        </label>
+        <label class="filter-field count-filter">
+          <span>Maximum items</span>
+          <input id="maxItems" type="number" min="1" max="3000" value="75" inputmode="numeric">
+          <small>Clear for no limit</small>
+        </label>
+        <label class="filter-field sort-field">
+          <span>Sort by</span>
+          <select id="sortCatalog">
+            <option value="recommended">Recommended</option>
+            <option value="largest">Most items</option>
+            <option value="smallest">Fewest items</option>
+            <option value="az">A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="discovery-meta">
+        <span id="catalogCount" aria-live="polite">Loading templates…</span>
+        <span class="filter-note">English title screening · NSFW/anime/waifu keyword filters · Duplicate-title grouping</span>
+      </div>
+      <div class="template-grid" id="templateGrid" aria-live="polite">
+        <div class="catalog-empty">Loading the template library…</div>
+      </div>
+      <p class="catalog-footnote" id="catalogFootnote">Templates are discovered from TierMaker's public category pages. Automated filters can miss unsuitable content; use the original TierMaker page to report a listing.</p>
+    </section>
 
     <section class="workspace" id="workspace" hidden>
       <div class="heading">
@@ -79,6 +128,6 @@
   </dialog>
 
   <script src="config.js?v=live-layout-11"></script>
-  <script src="app.js?v=live-layout-11"></script>
+  <script src="app.js?v=discovery-1"></script>
 </body>
 </html>

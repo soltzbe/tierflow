@@ -1,0 +1,56 @@
+{
+  "updatedAt": "2026-12-22T00:00:00Z",
+  "source": "Starter listings verified against TierMaker public template pages; automated catalog refresh runs twice daily after merge.",
+  "templateCount": 6,
+  "templates": [
+    {
+      "title": "Stranger Things Characters (S1-5) S5 SPOILERS",
+      "url": "https://tiermaker.com/create/stranger-things-characters-s1-5-18790557",
+      "itemCount": 75,
+      "category": "Movies",
+      "thumbnail": "",
+      "score": 95
+    },
+    {
+      "title": "Disney Animated Canon Movies (1937-2026)",
+      "url": "https://tiermaker.com/create/disney-animated-canon--685276",
+      "itemCount": 64,
+      "category": "Movies",
+      "thumbnail": "",
+      "score": 92
+    },
+    {
+      "title": "Every Marvel Film",
+      "url": "https://tiermaker.com/create/every-marvel-film--327118",
+      "itemCount": 73,
+      "category": "Movies",
+      "thumbnail": "",
+      "score": 90
+    },
+    {
+      "title": "All Godzilla Designs (1954-2024)",
+      "url": "https://tiermaker.com/create/all-godzilla-designs-1954-2024-172454",
+      "itemCount": 44,
+      "category": "Movies",
+      "thumbnail": "",
+      "score": 86
+    },
+    {
+      "title": "Horror Movies",
+      "url": "https://tiermaker.com/create/horror-movies-231504",
+      "itemCount": 91,
+      "category": "Movies",
+      "thumbnail": "",
+      "score": 84
+    },
+    {
+      "title": "Superhero Movies",
+      "url": "https://tiermaker.com/create/superhero-movies-474971",
+      "itemCount": 89,
+      "category": "Movies",
+      "thumbnail": "",
+      "score": 82
+    }
+  ],
+  "crawlWarnings": []
+}
