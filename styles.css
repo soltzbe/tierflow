@@ -135,8 +135,11 @@
 #webResults .gsc-results .gsc-cursor-box .gsc-cursor-page{display:inline-block;padding:5px 8px;margin:0;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);font-size:12px}
 #webResults .gsc-results .gsc-cursor-box .gsc-cursor-current-page{background:var(--text);color:var(--bg);font-weight:800}
 #webResults .gsc-results .gsc-cursor-box .gsc-cursor-page:hover{border-color:var(--accent)}
-#webResults .gsc-find-more-on-google{font-size:11px}
-#webResults .gsc-find-more-on-google a{color:var(--muted)}
+/* Google still sets the modal's scroll-lock class even when rendered inline. */
+body.gsc-overflow-hidden{overflow:visible!important}
+#webResults .gsc-wrapper{max-width:none!important;width:100%!important}
+#webResults .gcsc-find-more-on-google{font-size:11px;color:var(--muted)!important}
+#webResults .gcsc-find-more-on-google-text,#webResults .gcsc-find-more-on-google-query{color:var(--muted)!important}
 #localCatalog[hidden]{display:none!important}
 
 /* Extra scrolling room when the last queue row reaches the viewport edge. */
