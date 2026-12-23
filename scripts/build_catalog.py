@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+from difflib import SequenceMatcher
 import re
 import time
 import unicodedata
@@ -123,6 +124,24 @@ def is_english_title(title: str) -> bool:
     words = re.findall(r"[A-Za-z]+", title)
     return bool(words) and sum(len(w) for w in words) / max(1, len(title)) > 0.35
 
+def add_without_duplicate(templates: dict, item: dict):
+    key = re.sub(r"[^a-z0-9]+", " ", item["title"].casefold()).strip()
+    if not key:
+        return
+    # Exact normalized titles and very close title variants are grouped.
+    duplicate_key = None
+    for existing_key, existing in templates.items():
+        if key == existing_key or (
+            key[:5] == existing_key[:5]
+            and SequenceMatcher(None, key, existing_key).ratio() >= 0.92
+        ):
+            duplicate_key = existing_key
+            break
+    if duplicate_key is None or item["itemCount"] > templates[duplicate_key]["itemCount"]:
+        if duplicate_key is not None:
+            del templates[duplicate_key]
+        templates[key] = item
+
 def main():
     categories_html = fetch(BASE + "/categories/")
     categories = category_links(categories_html)
@@ -155,9 +174,6 @@ def main():
                 if not title or BLOCKED_TITLE.search(title) or not is_english_title(title):
                     continue
                 canonical = urljoin(BASE, path.rstrip("/"))
-                key = re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
-                if not key:
-                    continue
                 item = {
                     "title": title,
                     "url": canonical,
@@ -167,9 +183,7 @@ def main():
                     "score": count,
                 }
                 # Keep the version with the most items when names collide.
-                previous = templates.get(key)
-                if previous is None or count > previous["itemCount"]:
-                    templates[key] = item
+                add_without_duplicate(templates, item)
                 page_items += 1
             # Category pages usually show a finite first page; stop if no further
             # template links were discovered instead of probing arbitrary URLs.
