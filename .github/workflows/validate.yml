@@ -31,4 +31,6 @@ jobs:
         run: |
           node --check app.js
           node --check discovery.js
+          node --check web-search.js
+          node --check search-config.js
           node --test tests/discovery.test.js

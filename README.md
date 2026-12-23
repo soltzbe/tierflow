@@ -2,13 +2,27 @@
 
 TierFlow imports public TierMaker template links into a streamlined ranking interface.
 
-## Template discovery
+## Ranking and discovery
+
+Every new import starts with S, A, B, C, D, F. The existing tier editor can still rename, recolor, add, or remove tiers. Source tier labels are not used.
 
 - The paste-a-link importer remains at the top.
 - Search the small, manually curated library. The default item range is **15–75**; both values are editable. Clear the maximum for no upper limit.
-- **Search all of TierMaker** opens TierMaker's real search in a new tab using the current keyword. In that tab, select/copy the result cards or page, then return to TierFlow, click **Paste search results**, and paste. TierFlow reads the copied HTML locally, keeps eligible cards with known item counts, and presents them as selectable templates. Browser clipboard formats vary; if no cards can be read, use the original URL importer.
+- **TierMaker search** opens TierMaker's real search in a new tab using the current keyword. In that tab, select/copy the result cards or page, then return to TierFlow, click **Paste search results**, and paste. TierFlow reads the copied HTML locally, keeps eligible cards with known item counts, and presents them as selectable templates. Browser clipboard formats vary; if no cards can be read, use the original URL importer.
 - Filter by category and item count; sort by recommended order, largest, smallest, or title. Duplicates are grouped within the active range. Pasted results are temporary and are not uploaded or saved.
 - Select an eligible template to load it using the original importer.
+
+## In-page web search
+
+TierFlow supports general keyword search through Google's supported Programmable Search Element, without crawling TierMaker's pages for search results. The site owner needs to create a site-specific engine (not an API key):
+1. Open https://programmablesearchengine.google.com/controlpanel/create.
+2. Name it TierFlow Search, scope it to `tiermaker.com/create/*`, disable image search, and enable SafeSearch.
+3. Copy the public Search Engine ID from its Overview.
+4. Set `window.TIERFLOW_SEARCH_ENGINE_ID` in `search-config.js` to that ID and publish the change, or enter it in Web search settings on the site for this browser only.
+
+Search web or Enter submits the current query. Results must link to TierMaker template pages and are screened using title/URL keywords, normalized title grouping, template ID deduplication, and English title heuristics. Google may not index every template and normally does not provide item counts. When the count is unknown, selecting Check count & open validates the imported image count against the active 15–75 (or custom) range before opening the board. The manual URL importer is unrestricted. Category filtering hides web results with unknown categories if a specific category is selected.
+
+Until the Search Engine ID is set, Search filtered web opens a SafeSearch-enabled web query in a new tab. No secret key, paid plan, or automatic TierMaker scraper is enabled.
 
 ## Catalog maintenance
 

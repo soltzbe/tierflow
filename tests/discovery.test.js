@@ -25,3 +25,44 @@ test('actual search URL and visible count extraction',()=>{
   assert.equal(d.parseCard('https://example.com/create/a-1','40 Test'),null);
   assert.equal(d.templateUrl('https://www.tiermaker.com/create/snacks-123?foo=bar'),'https://tiermaker.com/create/snacks-123');
 });
+test('every import gets fresh S through F tiers regardless of source labels',()=>{
+  const palette=['red','orange','yellow','green','blue','purple'];
+  const first=d.defaultTiers(palette);
+  assert.deepEqual(first.map(x=>x.name),['S','A','B','C','D','F']);
+  first[0].name='Changed';
+  assert.deepEqual(d.defaultTiers(palette).map(x=>x.name),['S','A','B','C','D','F']);
+});
+test('general web search includes site scope and explicit adult/anime exclusions',()=>{
+  for(const term of ['basketball','pizza toppings','US presidents','rock music']){
+    const url=new URL(d.filteredSearchUrl(term));
+    assert(url.searchParams.get('q').includes(term));
+    assert(url.searchParams.get('q').includes('site:tiermaker.com/create/'));
+    assert(url.searchParams.get('q').includes('-waifu'));
+    assert(url.searchParams.get('q').includes('-nsfw'));
+    assert.equal(url.searchParams.get('safe'),'active');
+  }
+});
+test('web matches are title screened, deduped, domain restricted, and counts never guessed',()=>{
+  const indexed = [
+    {titleNoFormatting:'Create a Pizza Toppings Tier List - TierMaker',url:'https://tiermaker.com/create/pizza-toppings-123'},
+    {titleNoFormatting:'Pizza Toppings Tier List - TierMaker',url:'https://tiermaker.com/create/pizza-toppings-124'},
+    {titleNoFormatting:'Create a 100 Pizza Restaurants Tier List - TierMaker',url:'https://tiermaker.com/create/100-pizza-restaurants-125'},
+    {titleNoFormatting:'Pizza Anime Waifus',url:'https://tiermaker.com/create/pizza-waifus-126'},
+    {titleNoFormatting:'Pizza Girls',url:'https://tiermaker.com/create/nsfw-pizza-girls-127'},
+    {titleNoFormatting:'Pizza',url:'https://evil.example/create/pizza-128'},
+    {titleNoFormatting:'Pizza',url:'https://tiermaker.com/categories/pizza-128'},
+    {titleNoFormatting:'Películas',url:'https://tiermaker.com/create/peliculas-129'},
+  ];
+  const results=d.webMatches(indexed,[],{query:'pizza'});
+  assert.deepEqual(results.map(x=>x.title),['Pizza Toppings','100 Pizza Restaurants']);
+  assert(results.every(x=>x.itemCount===null));
+  assert.equal(d.webMatches(indexed,[{...item('Pizza Toppings',120,123),url:indexed[0].url}],{query:'pizza'})[0].url,indexed[1].url);
+  assert.equal(d.webMatches(indexed,[],{category:'Food and Drink'}).length,0);
+});
+test('search snippets that identify excluded categories are screened',()=>{
+  const results=[
+    {titleNoFormatting:'Characters',url:'https://tiermaker.com/create/characters-177',contentNoFormatting:'Check out our other Anime tier list templates.'},
+    {titleNoFormatting:'Classic Cars',url:'https://tiermaker.com/create/classic-cars-178',contentNoFormatting:'Rank your favorite cars'}
+  ];
+  assert.deepEqual(d.webMatches(results,[],{query:'cars'}).map(x=>x.title),['Classic Cars']);
+});

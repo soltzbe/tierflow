@@ -301,10 +301,38 @@ function render(){
   }
   function shuffleRemaining(){ for(let i=state.remaining.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.remaining[i],state.remaining[j]]=[state.remaining[j],state.remaining[i]]} render(); }
 
-  async function importTemplate(event){
-    event.preventDefault(); const tierMakerUrl=normalizeInputUrl($('#url').value); if(!tierMakerUrl){setStatus('Paste a TierMaker template link or a live.tiermaker.com event link.',true);return}
-    setStatus('Importing template…');
-    try{const response=await fetch(IMPORT_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:tierMakerUrl})});let data;try{data=await response.json()}catch{throw new Error(`Importer returned HTTP ${response.status} instead of JSON.`)}if(!response.ok)throw new Error(data.error||'Import failed.');state.title=data.title||'Imported Tier List';state.source=data.source||tierMakerUrl;state.tiers=(data.labels?.length?data.labels:['S','A','B','C','D','F']).slice(0,12).map((name,i)=>({name,color:palette[i%palette.length]}));state.remaining=sanitizeImages(data.images);state.ranked=[];state.history=[];selectedRankedId=null;if(!state.remaining.length)throw new Error('The importer did not return any candidate images.');setStatus(`Imported ${state.remaining.length} images. Rank one item at a time.`);render();$('#workspace').scrollIntoView({behavior:'smooth',block:'start'})}catch(error){setStatus(error?.message||String(error),true)}
+  let importSequence = 0;
+  async function importTemplate(event, range=null){
+    event?.preventDefault();
+    const tierMakerUrl=normalizeInputUrl($('#url').value);
+    if(!tierMakerUrl){setStatus('Paste a TierMaker template link or a live.tiermaker.com event link.',true);return}
+    const requestId=++importSequence;
+    setStatus(range?'Checking template and item count…':'Importing template…');
+    try {
+      const response=await fetch(IMPORT_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:tierMakerUrl})});
+      let data;
+      try { data=await response.json() } catch { throw new Error(`Importer returned HTTP ${response.status} instead of JSON.`); }
+      if(requestId!==importSequence) return;
+      if(!response.ok) throw new Error(data.error||'Import failed.');
+      const images=sanitizeImages(data.images);
+      if(!images.length) throw new Error('The importer did not return any candidate images.');
+      if(range && (images.length<range.min || images.length>range.max)) {
+        throw new Error(`This template has ${images.length} items, outside your selected ${range.min}–${Number.isFinite(range.max)?range.max:'unlimited'} range. Adjust the filters or choose another template.`);
+      }
+      if(range && !discovery.isAllowed(data.title || range.title,'',tierMakerUrl)) {
+        throw new Error('This template did not pass the discovery content filters.');
+      }
+      // Never replace the current board until the incoming template passes validation.
+      state.title=data.title||'Imported Tier List';
+      state.source=data.source||tierMakerUrl;
+      state.tiers=discovery.defaultTiers(palette);
+      state.remaining=images;state.ranked=[];state.history=[];selectedRankedId=null;draggedRankedId=null;
+      setStatus(`Imported ${images.length} images. Rank one item at a time.`);
+      render();
+      $('#workspace').scrollIntoView({behavior:'smooth',block:'start'});
+    } catch(error) {
+      if(requestId===importSequence) setStatus(error?.message||String(error),true);
+    }
   }
 
   function openTierEditor(){ const editor=$('#tierEditor');editor.replaceChildren();state.tiers.forEach((tier,i)=>{const row=document.createElement('div');row.className='editor-row';const color=document.createElement('input');color.type='color';color.value=/^#[0-9a-f]{6}$/i.test(tier.color)?tier.color:'#cccccc';color.dataset.index=String(i);color.dataset.role='color';const name=document.createElement('input');name.type='text';name.value=tier.name;name.dataset.index=String(i);name.dataset.role='name';const remove=document.createElement('button');remove.type='button';remove.className='btn danger delete-tier';remove.textContent='Delete';remove.disabled=state.tiers.length<=2;remove.addEventListener('click',()=>deleteTier(i));row.append(color,name,remove);editor.append(row)});$('#tierDialog').showModal() }
@@ -328,10 +356,28 @@ function render(){
     })[char]);
   }
 
+  function catalogOptions() {
+    return {query:catalogEl.search.value.trim(),category:catalogEl.category.value,
+      min:Math.max(1,Number(catalogEl.min.value)||1),
+      max:catalogEl.max.value.trim()===''?Infinity:Number(catalogEl.max.value),
+      sort:catalogEl.sort.value};
+  }
+  function openDiscoveredTemplate(item) {
+    const range=catalogOptions();
+    if (range.max<range.min) { setStatus('Maximum items must be at least the minimum.',true); return; }
+    $('#url').value=item.url;
+    $('#status').scrollIntoView({block:'center',behavior:'smooth'});
+    importTemplate(null,{...range,title:item.title});
+  }
+  const libraryItems=()=>[...catalogState.all,...catalogState.pasted];
+  let webSearch = null;
+
   function renderCatalog() {
     if (!catalogEl.grid) return;
     const query = catalogEl.search.value.trim();
     $('#fullSearch').href = discovery.searchUrl(query);
+    $('#filteredSearch').href = discovery.filteredSearchUrl(query);
+    webSearch?.refresh();
     const category = catalogEl.category.value;
     const min = Math.max(1, Number(catalogEl.min.value) || 1);
     const max = catalogEl.max.value.trim() === '' ? Infinity : Number(catalogEl.max.value);
@@ -369,10 +415,7 @@ function render(){
     }).join('');
     catalogEl.grid.querySelectorAll('.load-template').forEach(button => {
       button.addEventListener('click', () => {
-        $('#url').value = button.dataset.url;
-        importTemplate({ preventDefault() {} });
-        // Keep the import status visible until the ranking workspace loads.
-        $('#status').scrollIntoView({block:'center',behavior:'smooth'});
+        openDiscoveredTemplate(items.find(item=>item.url===button.dataset.url));
       });
     });
   }
@@ -443,7 +486,7 @@ function render(){
   catalogEl.search.addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      $('#fullSearch').click();
+      $('#webSearchButton').click();
     }
   });
 
@@ -454,6 +497,7 @@ function render(){
 
   $('#importForm').addEventListener('submit',importTemplate);$('#downloadPng').addEventListener('click',downloadTierList);$('#undo').addEventListener('click',undo);$('#skip').addEventListener('click',skip);$('#shuffle').addEventListener('click',shuffleRemaining);$('#editTiers').addEventListener('click',openTierEditor);$('#addTier').addEventListener('click',addTier);$('#saveTiers').addEventListener('click',saveTiers);
   document.addEventListener('keydown',event=>{if(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;const key=event.key.toLowerCase();const skipKey=getSkipKey();if(key===skipKey){event.preventDefault();skip();return}if(event.key>='1'&&event.key<='9'){const i=Number(event.key)-1;if(state.tiers[i]){event.preventDefault();rank(i)}return}if(key==='z'){event.preventDefault();undo();return}if(key==='s'){event.preventDefault();skip()}});
+  webSearch = window.TierFlowWebSearch.create({discovery,libraryItems,catalogOptions,openTemplate:openDiscoveredTemplate});
   render();
   loadCatalog();
 })();

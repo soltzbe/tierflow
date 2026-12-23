@@ -93,3 +93,18 @@
 .paste-panel textarea{width:100%;resize:vertical;background:var(--bg);border:1px solid var(--line2);border-radius:6px;color:var(--text);padding:9px;font:inherit}
 .paste-panel p{margin:0;color:var(--muted)}
 .paste-panel button{justify-self:start}
+
+.search-settings{font-size:12px;color:var(--muted)}
+.search-settings summary{cursor:pointer;color:var(--text)}
+.search-settings[open]{flex-basis:100%}
+.search-settings .paste-panel{max-width:650px}
+.search-settings input{padding:9px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:6px}
+.search-settings a,.web-source-link{color:var(--accent)}
+.web-search-section{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.web-search-section h2{font-size:18px;margin:0 0 5px}
+.web-search-section>p{color:var(--muted);font-size:12px;margin:0 0 12px}
+.web-card-grid .template-card h2{font-size:14px;margin:10px 0;min-height:0}
+.web-source-link{display:block;font-size:11px;margin:7px 0 12px}
+#webResults .gsc-control-cse{padding:0;background:transparent;border:0}
+#webResults .gsc-results .gsc-cursor-box{padding:10px 0}
+#webResults .gsc-results .gsc-cursor-box .gsc-cursor-page{background:transparent;color:var(--text)}

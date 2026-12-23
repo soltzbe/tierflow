@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="A focused, ad-free tier list ranking interface.">
   <title>TierFlow</title>
-  <link rel="stylesheet" href="styles.css?v=discovery-2">
+  <link rel="stylesheet" href="styles.css?v=discovery-3">
 </head>
 <body>
   <main class="shell">
@@ -28,7 +28,7 @@
         <div>
           <p class="eyebrow">TIERFLOW EXPLORE</p>
           <h1 id="discoverHeading">Find your next tier list</h1>
-          <p class="discovery-subtitle">Search the curated library or open TierMaker’s full search, then rank in TierFlow.</p>
+          <p class="discovery-subtitle">Search the library or look for templates across the web, then rank in TierFlow.</p>
         </div>
         <button class="btn subtle refresh-catalog" id="refreshCatalog" type="button">Reload catalog</button>
       </div>
@@ -63,9 +63,20 @@
         </label>
       </div>
       <div class="search-actions">
-        <a class="btn primary" id="fullSearch" href="https://tiermaker.com/categories/" target="_blank" rel="noopener noreferrer">Search all of TierMaker ↗</a>
+        <button class="btn primary" id="webSearchButton" type="button">Search web</button>
+        <a class="btn subtle" id="fullSearch" href="https://tiermaker.com/categories/" target="_blank" rel="noopener noreferrer">TierMaker search ↗</a>
+        <a class="btn subtle" id="filteredSearch" href="https://www.google.com/search" target="_blank" rel="noopener noreferrer">Filtered web search ↗</a>
         <button class="btn subtle" id="pasteResultsButton" type="button" aria-controls="pastePanel" aria-expanded="false">Paste search results</button>
-        <span class="search-scope">The library is curated, not a live index.</span>
+        <details class="search-settings" id="searchSettings">
+          <summary>Web search settings</summary>
+          <div class="paste-panel">
+            <label for="searchEngineId">Google Search Engine ID</label>
+            <input id="searchEngineId" autocomplete="off" spellcheck="false" placeholder="Public Search Engine ID">
+            <p>Set up a <a href="https://programmablesearchengine.google.com/controlpanel/create" target="_blank" rel="noopener noreferrer">site-specific search engine</a> for tiermaker.com/create/* with SafeSearch on, then enter its public ID here. It is saved in this browser, not a secret API key.</p>
+            <button class="btn subtle" id="saveSearchEngine" type="button">Save ID</button>
+            <p id="searchSettingsStatus" role="status"></p>
+          </div>
+        </details>
       </div>
       <div id="pastePanel" class="paste-panel" hidden>
         <label for="pasteResults">Copy the results from the TierMaker search tab (Ctrl+A, Ctrl+C or Command+A, Command+C), then paste here.</label>
@@ -80,6 +91,11 @@
       <div class="template-grid" id="templateGrid" aria-live="polite">
         <div class="catalog-empty">Loading the template library…</div>
       </div>
+      <section class="web-search-section" id="webSearchSection" aria-labelledby="webSearchHeading" hidden>
+        <h2 id="webSearchHeading">Web search results</h2>
+        <p id="webSearchStatus" aria-live="polite"></p>
+        <div id="webResults"></div>
+      </section>
       <p class="catalog-footnote" id="catalogFootnote">Curated public template links and pasted results. Title-based filters are approximate; review templates before opening.</p>
     </section>
 
@@ -138,7 +154,9 @@
     </form>
   </dialog>
 
-  <script src="discovery.js?v=discovery-2"></script>
-  <script src="app.js?v=discovery-2"></script>
+  <script src="discovery.js?v=discovery-3"></script>
+  <script src="search-config.js?v=discovery-3"></script>
+  <script src="web-search.js?v=discovery-3"></script>
+  <script src="app.js?v=discovery-3"></script>
 </body>
 </html>
