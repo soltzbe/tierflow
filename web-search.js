@@ -101,7 +101,7 @@
             const initialize=()=>{
               try{
                 root.google.search.cse.element.render({div:'webResults',tag:'searchresults-only',gname:NAME,
-                  attributes:{safeSearch:'active',webSearchSafesearch:'active',resultSetSize:20,autoSearchOnLoad:false}});
+                  attributes:{safeSearch:'active',webSearchSafesearch:'active',lr:'lang_en',webSearchResultSetSize:'filtered_cse',resultSetSize:'filtered_cse',autoSearchOnLoad:false}});
                 const api=root.google.search.cse.element.getElement(NAME);
                 if(!api) throw new Error('Search Engine ID did not initialize.');
                 clearTimeout(timeout);resolve(api);
