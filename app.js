@@ -384,7 +384,7 @@ function render(){
 
   async function loadCatalog() {
     const refresh = $('#refreshCatalog');
-    if (refresh) { refresh.disabled = true; refresh.textContent = 'Refreshing…'; }
+    if (refresh) { refresh.disabled = true; refresh.textContent = 'Loading…'; }
     catalogEl.count.textContent = 'Loading templates…';
     try {
       const response = await fetch(`catalog.json?v=${Date.now()}`, { cache: 'no-store' });
@@ -407,7 +407,7 @@ function render(){
       catalogEl.count.textContent = 'Could not load template library';
       catalogEl.grid.innerHTML = '<div class="catalog-empty">The discovery catalog is not available yet. Use the paste-a-link importer above; the catalog will populate after its first scheduled refresh.</div>';
     } finally {
-      if (refresh) { refresh.disabled = false; refresh.textContent = 'Refresh lists'; }
+      if (refresh) { refresh.disabled = false; refresh.textContent = 'Reload catalog'; }
     }
   }
 
