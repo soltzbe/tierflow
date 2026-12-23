@@ -117,11 +117,9 @@ def category_links(page: str):
     return found
 
 NON_ENGLISH_MARKERS = re.compile(
-    r"\b(de|del|los|las|una|para|con|que|por|pel[ií]culas|juegos|"
-    r"personajes|filmes|tierliste|alle|der|die|das|und|mit|für|"
-    r"des|les|une|avec|dans|pour|sur|et)\b", re.I
+    r"\b(pel[ií]culas|juegos|personajes|filmes|tierliste|alle|"
+    r"los|las|una|del|und|mit|für|avec|dans)\b", re.I
 )
-
 def is_english_title(title: str) -> bool:
     if NON_LATIN.search(title) or NON_ENGLISH_MARKERS.search(title):
         return False
@@ -137,7 +135,7 @@ def add_without_duplicate(templates: dict, item: dict):
     # Exact normalized titles and very close title variants are grouped.
     duplicate_key = None
     for existing_key, existing in templates.items():
-        if key == existing_key or (
+        if item["url"] == existing["url"] or key == existing_key or (
             key[:5] == existing_key[:5]
             and SequenceMatcher(None, key, existing_key).ratio() >= 0.92
         ):
