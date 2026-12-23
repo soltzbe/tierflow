@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="A focused, ad-free tier list ranking interface.">
   <title>TierFlow</title>
-  <link rel="stylesheet" href="styles.css?v=discovery-1">
+  <link rel="stylesheet" href="styles.css?v=discovery-2">
 </head>
 <body>
   <main class="shell">
@@ -28,7 +28,7 @@
         <div>
           <p class="eyebrow">TIERFLOW EXPLORE</p>
           <h1 id="discoverHeading">Find your next tier list</h1>
-          <p class="discovery-subtitle">Browse curated public TierMaker templates, then rank them in TierFlow.</p>
+          <p class="discovery-subtitle">Search the curated library or open TierMaker’s full search, then rank in TierFlow.</p>
         </div>
         <button class="btn subtle refresh-catalog" id="refreshCatalog" type="button">Reload catalog</button>
       </div>
@@ -62,6 +62,17 @@
           </select>
         </label>
       </div>
+      <div class="search-actions">
+        <a class="btn primary" id="fullSearch" href="https://tiermaker.com/categories/" target="_blank" rel="noopener noreferrer">Search all of TierMaker ↗</a>
+        <button class="btn subtle" id="pasteResultsButton" type="button" aria-controls="pastePanel" aria-expanded="false">Paste search results</button>
+        <span class="search-scope">The library is curated, not a live index.</span>
+      </div>
+      <div id="pastePanel" class="paste-panel" hidden>
+        <label for="pasteResults">Copy the results from the TierMaker search tab (Ctrl+A, Ctrl+C or Command+A, Command+C), then paste here.</label>
+        <textarea id="pasteResults" rows="2" placeholder="Paste copied TierMaker results here"></textarea>
+        <p id="pasteStatus" role="status" aria-live="polite">Results with visible item counts can be filtered here. Nothing is uploaded or saved.</p>
+        <button class="btn subtle" id="clearResults" type="button" hidden>Clear pasted results</button>
+      </div>
       <div class="discovery-meta">
         <span id="catalogCount" aria-live="polite">Loading templates…</span>
         <span class="filter-note">English title screening · NSFW/anime/waifu keyword filters · Duplicate-title grouping</span>
@@ -69,7 +80,7 @@
       <div class="template-grid" id="templateGrid" aria-live="polite">
         <div class="catalog-empty">Loading the template library…</div>
       </div>
-      <p class="catalog-footnote" id="catalogFootnote">Templates are discovered from TierMaker's public category pages. Automated filters can miss unsuitable content; use the original TierMaker page to report a listing.</p>
+      <p class="catalog-footnote" id="catalogFootnote">Curated public template links and pasted results. Title-based filters are approximate; review templates before opening.</p>
     </section>
 
     <section class="workspace" id="workspace" hidden>
@@ -127,7 +138,7 @@
     </form>
   </dialog>
 
-  <script src="config.js?v=live-layout-11"></script>
-  <script src="app.js?v=discovery-1"></script>
+  <script src="discovery.js?v=discovery-2"></script>
+  <script src="app.js?v=discovery-2"></script>
 </body>
 </html>

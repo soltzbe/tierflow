@@ -23,3 +23,12 @@ jobs:
         run: python -m py_compile scripts/build_catalog.py
       - name: Validate catalog JSON
         run: python -m json.tool catalog.json > /dev/null
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate discovery and ranking scripts
+        run: |
+          node --check app.js
+          node --check discovery.js
+          node --test tests/discovery.test.js

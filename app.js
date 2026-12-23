@@ -304,7 +304,7 @@ function render(){
   async function importTemplate(event){
     event.preventDefault(); const tierMakerUrl=normalizeInputUrl($('#url').value); if(!tierMakerUrl){setStatus('Paste a TierMaker template link or a live.tiermaker.com event link.',true);return}
     setStatus('Importing template…');
-    try{const response=await fetch(IMPORT_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:tierMakerUrl})});let data;try{data=await response.json()}catch{throw new Error(`Importer returned HTTP ${response.status} instead of JSON.`)}if(!response.ok)throw new Error(data.error||'Import failed.');state.title=data.title||'Imported Tier List';state.source=data.source||tierMakerUrl;state.tiers=(data.labels?.length?data.labels:['S','A','B','C','D','F']).slice(0,12).map((name,i)=>({name,color:palette[i%palette.length]}));state.remaining=sanitizeImages(data.images);state.ranked=[];state.history=[];selectedRankedId=null;if(!state.remaining.length)throw new Error('The importer did not return any candidate images.');setStatus(`Imported ${state.remaining.length} images. Rank one item at a time.`);render()}catch(error){setStatus(error?.message||String(error),true)}
+    try{const response=await fetch(IMPORT_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:tierMakerUrl})});let data;try{data=await response.json()}catch{throw new Error(`Importer returned HTTP ${response.status} instead of JSON.`)}if(!response.ok)throw new Error(data.error||'Import failed.');state.title=data.title||'Imported Tier List';state.source=data.source||tierMakerUrl;state.tiers=(data.labels?.length?data.labels:['S','A','B','C','D','F']).slice(0,12).map((name,i)=>({name,color:palette[i%palette.length]}));state.remaining=sanitizeImages(data.images);state.ranked=[];state.history=[];selectedRankedId=null;if(!state.remaining.length)throw new Error('The importer did not return any candidate images.');setStatus(`Imported ${state.remaining.length} images. Rank one item at a time.`);render();$('#workspace').scrollIntoView({behavior:'smooth',block:'start'})}catch(error){setStatus(error?.message||String(error),true)}
   }
 
   function openTierEditor(){ const editor=$('#tierEditor');editor.replaceChildren();state.tiers.forEach((tier,i)=>{const row=document.createElement('div');row.className='editor-row';const color=document.createElement('input');color.type='color';color.value=/^#[0-9a-f]{6}$/i.test(tier.color)?tier.color:'#cccccc';color.dataset.index=String(i);color.dataset.role='color';const name=document.createElement('input');name.type='text';name.value=tier.name;name.dataset.index=String(i);name.dataset.role='name';const remove=document.createElement('button');remove.type='button';remove.className='btn danger delete-tier';remove.textContent='Delete';remove.disabled=state.tiers.length<=2;remove.addEventListener('click',()=>deleteTier(i));row.append(color,name,remove);editor.append(row)});$('#tierDialog').showModal() }
@@ -313,8 +313,9 @@ function render(){
   function saveTiers(){ document.querySelectorAll('#tierEditor input').forEach(input=>{const i=Number(input.dataset.index);if(!Number.isInteger(i)||!state.tiers[i])return;if(input.dataset.role==='name')state.tiers[i].name=input.value.trim()||`Tier ${i+1}`;if(input.dataset.role==='color')state.tiers[i].color=input.value});$('#tierDialog').close();render() }
 
 
-  // Template discovery catalog. The scheduled GitHub Action refreshes catalog.json.
-  const catalogState = { all: [], loaded: false, error: '' };
+  // Curated discovery catalog plus user-pasted public search result cards.
+  const catalogState = { all: [], pasted: [], loaded: false, error: '' };
+  const discovery = window.TierFlowDiscovery;
   const catalogEl = {
     search: $('#catalogSearch'), category: $('#categoryFilter'),
     min: $('#minItems'), max: $('#maxItems'), sort: $('#sortCatalog'),
@@ -329,7 +330,8 @@ function render(){
 
   function renderCatalog() {
     if (!catalogEl.grid) return;
-    const query = catalogEl.search.value.trim().toLowerCase();
+    const query = catalogEl.search.value.trim();
+    $('#fullSearch').href = discovery.searchUrl(query);
     const category = catalogEl.category.value;
     const min = Math.max(1, Number(catalogEl.min.value) || 1);
     const max = catalogEl.max.value.trim() === '' ? Infinity : Number(catalogEl.max.value);
@@ -341,23 +343,15 @@ function render(){
       return;
     }
     catalogEl.max.setCustomValidity('');
-    let items = catalogState.all.filter(item =>
-      Number(item.itemCount) >= min &&
-      Number(item.itemCount) <= max &&
-      (!category || item.category === category) &&
-      (!query || (item.title + ' ' + item.category).toLowerCase().includes(query))
-    );
-    const sort = catalogEl.sort.value;
-    if (sort === 'largest') items.sort((a,b) => b.itemCount-a.itemCount);
-    else if (sort === 'smallest') items.sort((a,b) => a.itemCount-b.itemCount);
-    else if (sort === 'az') items.sort((a,b) => a.title.localeCompare(b.title));
-    else items.sort((a,b) => (b.score||0)-(a.score||0) || a.title.localeCompare(b.title));
-
-    catalogEl.count.textContent = catalogState.loaded
-      ? `${items.length.toLocaleString()} matching templates`
+    const items = discovery.matching([...catalogState.all, ...catalogState.pasted], {
+      query, category, min, max, sort: catalogEl.sort.value
+    });
+    const total = catalogState.all.length + catalogState.pasted.length;
+    catalogEl.count.textContent = catalogState.loaded || total
+      ? `${items.length.toLocaleString()} matching templates · ${total.toLocaleString()} library/pasted entries`
       : 'Template library unavailable';
     if (!items.length) {
-      catalogEl.grid.innerHTML = `<div class="catalog-empty">${catalogState.loaded ? 'No templates match these filters. Try a wider item range or another category.' : 'The catalog could not be loaded. You can still paste a TierMaker link above.'}</div>`;
+      catalogEl.grid.innerHTML = '<div class="catalog-empty">No matches in the available library. Try widening the item range, or use Search all of TierMaker above and paste the results here.</div>';
       return;
     }
     catalogEl.grid.innerHTML = items.map(item => {
@@ -377,7 +371,8 @@ function render(){
       button.addEventListener('click', () => {
         $('#url').value = button.dataset.url;
         importTemplate({ preventDefault() {} });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Keep the import status visible until the ranking workspace loads.
+        $('#status').scrollIntoView({block:'center',behavior:'smooth'});
       });
     });
   }
@@ -393,23 +388,64 @@ function render(){
       catalogState.all = Array.isArray(data.templates) ? data.templates : [];
       catalogState.loaded = true;
       catalogState.error = '';
-      const categories = [...new Set(catalogState.all.map(item => item.category).filter(Boolean))].sort();
-      const previous = catalogEl.category.value;
-      catalogEl.category.innerHTML = '<option value="">All categories</option>' +
-        categories.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-      if (categories.includes(previous)) catalogEl.category.value = previous;
+      updateCategories();
       const footnote = $('#catalogFootnote');
-      if (data.updatedAt) footnote.textContent = `Catalog refreshed ${new Date(data.updatedAt).toLocaleString()}. Templates are discovered from TierMaker's public category pages. Automated filters can miss unsuitable content; report inappropriate listings to TierMaker.`;
+      if (data.updatedAt) footnote.textContent = `Library updated ${new Date(data.updatedAt).toLocaleDateString()}. Curated links and pasted results; title-based filters are approximate.`;
       renderCatalog();
     } catch (error) {
       catalogState.loaded = false;
       catalogState.error = error.message;
       catalogEl.count.textContent = 'Could not load template library';
-      catalogEl.grid.innerHTML = '<div class="catalog-empty">The discovery catalog is not available yet. Use the paste-a-link importer above; the catalog will populate after its first scheduled refresh.</div>';
+      renderCatalog();
     } finally {
       if (refresh) { refresh.disabled = false; refresh.textContent = 'Reload catalog'; }
     }
   }
+
+  function updateCategories() {
+    const categories = [...new Set([...catalogState.all, ...catalogState.pasted]
+      .map(discovery.cleanItem).filter(Boolean).map(item => item.category))].sort();
+    const previous = catalogEl.category.value;
+    catalogEl.category.innerHTML = '<option value="">All categories</option>' +
+      categories.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    if (categories.includes(previous)) catalogEl.category.value = previous;
+  }
+  $('#refreshCatalog').addEventListener('click', loadCatalog);
+  $('#pasteResultsButton').addEventListener('click', () => {
+    const panel = $('#pastePanel');
+    panel.hidden = !panel.hidden;
+    $('#pasteResultsButton').setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) $('#pasteResults').focus();
+  });
+  $('#pasteResults').addEventListener('paste', event => {
+    event.preventDefault();
+    const entries = discovery.fromClipboard(event.clipboardData?.getData('text/html'), document);
+    if (!entries.length) {
+      $('#pasteStatus').textContent = 'No eligible result cards with known item counts were found. Copy the actual search results in your browser, or paste an individual template link at the top.';
+      return;
+    }
+    const saved = new Map(catalogState.pasted.map(item => [item.url,item]));
+    for (const item of entries) saved.set(item.url,item);
+    catalogState.pasted = [...saved.values()];
+    $('#pasteStatus').textContent = `Added ${entries.length} eligible cards. Use the filters above to pick a template; duplicate titles are grouped.`;
+    $('#clearResults').hidden = false;
+    catalogEl.category.value = '';
+    updateCategories();
+    renderCatalog();
+  });
+  $('#clearResults').addEventListener('click', () => {
+    catalogState.pasted = [];
+    $('#clearResults').hidden = true;
+    $('#pasteStatus').textContent = 'Pasted results cleared.';
+    updateCategories();
+    renderCatalog();
+  });
+  catalogEl.search.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      $('#fullSearch').click();
+    }
+  });
 
   [catalogEl.search, catalogEl.category, catalogEl.min, catalogEl.max, catalogEl.sort].forEach(control => {
     control.addEventListener('input', renderCatalog);

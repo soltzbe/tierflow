@@ -2,8 +2,6 @@ name: Refresh TierMaker catalog
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 5,17 * * *"
 
 permissions:
   contents: write
@@ -14,6 +12,8 @@ concurrency:
 
 jobs:
   refresh:
+    # TierMaker prohibits automated collection without written permission.
+    if: vars.TIERMAKER_CATALOG_AUTHORIZED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

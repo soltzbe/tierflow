@@ -1,7 +1,7 @@
 {
   "updatedAt": "2026-12-22T00:00:00Z",
-  "source": "Starter listings verified against TierMaker public template pages; automated catalog refresh runs twice daily after merge.",
-  "templateCount": 6,
+  "source": "Manually curated links with item counts observed on public TierMaker listings.",
+  "templateCount": 12,
   "templates": [
     {
       "title": "Stranger Things Characters (S1-5) S5 SPOILERS",
@@ -50,6 +50,54 @@
       "category": "Movies",
       "thumbnail": "",
       "score": 82
+    },
+    {
+      "title": "Jewish / Israeli Foods",
+      "url": "https://tiermaker.com/create/jewish---israeli-foods-748504",
+      "itemCount": 26,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 80
+    },
+    {
+      "title": "Should you go to synagogue on this Jewish Holiday?",
+      "url": "https://tiermaker.com/create/should-you-go-to-synagogue-on-this-jewish-holiday--18751513",
+      "itemCount": 24,
+      "category": "Holidays",
+      "thumbnail": "",
+      "score": 80
+    },
+    {
+      "title": "Jewish Desserts",
+      "url": "https://tiermaker.com/create/jewish-desserts-18098674",
+      "itemCount": 34,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 80
+    },
+    {
+      "title": "Ashkenazi Jewish Food",
+      "url": "https://tiermaker.com/create/ashkenazi-jewish-food-19334728",
+      "itemCount": 16,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 80
+    },
+    {
+      "title": "Jewish Holidays",
+      "url": "https://tiermaker.com/create/jewish-holidays-18098225",
+      "itemCount": 27,
+      "category": "Holidays",
+      "thumbnail": "",
+      "score": 80
+    },
+    {
+      "title": "Jewish/Israeli Holidays",
+      "url": "https://tiermaker.com/create/jewish-israeli-holidays-16651486",
+      "itemCount": 14,
+      "category": "Holidays",
+      "thumbnail": "",
+      "score": 80
     }
   ],
   "crawlWarnings": []
