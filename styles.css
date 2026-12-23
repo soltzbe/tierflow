@@ -117,3 +117,5 @@
 .item-name-input{width:100%;min-width:0;padding:10px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;color:var(--text);font:inherit}
 .original-item-name{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 #itemNameForm label{font-size:13px;font-weight:700}
+
+.search-connection{font-size:12px;color:var(--muted);margin:10px 2px 5px}

@@ -42,27 +42,56 @@ test('general web search includes site scope and explicit adult/anime exclusions
     assert.equal(url.searchParams.get('safe'),'active');
   }
 });
-test('web matches are title screened, deduped, domain restricted, and counts never guessed',()=>{
-  const indexed = [
-    {titleNoFormatting:'Create a Pizza Toppings Tier List - TierMaker',url:'https://tiermaker.com/create/pizza-toppings-123'},
-    {titleNoFormatting:'Pizza Toppings Tier List - TierMaker',url:'https://tiermaker.com/create/pizza-toppings-124'},
-    {titleNoFormatting:'Create a 100 Pizza Restaurants Tier List - TierMaker',url:'https://tiermaker.com/create/100-pizza-restaurants-125'},
-    {titleNoFormatting:'Pizza Anime Waifus',url:'https://tiermaker.com/create/pizza-waifus-126'},
-    {titleNoFormatting:'Pizza Girls',url:'https://tiermaker.com/create/nsfw-pizza-girls-127'},
-    {titleNoFormatting:'Pizza',url:'https://evil.example/create/pizza-128'},
-    {titleNoFormatting:'Pizza',url:'https://tiermaker.com/categories/pizza-128'},
-    {titleNoFormatting:'Películas',url:'https://tiermaker.com/create/peliculas-129'},
+test('web search filters any keyword before displaying results, never guessing counts',()=>{
+  const result=(title,id,count,category='Animals')=>({
+    titleNoFormatting:'Create a '+title+' Tier List - TierMaker',
+    url:'https://tiermaker.com/create/template-'+id,
+    contentNoFormatting:count===null?'A template about dogs.':`Check out our other ${category} tier list templates. This template has ${count} images and was last modified 08/18/2024.`
+  });
+  const indexed=[
+    result('Dog Breeds',15315828,40),
+    result('Dog Breeds',17557776,77),
+    result('Domestic dog breeds',17404088,206),
+    result('Dog Tierlist',17582797,19),
+    result('Doggo NWB Template',19091572,6),
+    result('Dog food',1234,32),
+    result('Dog jdsfheiufhfer',1235,20),
+    result('Dog waifu',1236,20),
+    result('Dog NSFW',1237,20),
+    result('Dog Unknown Count',1238,null),
+    result('Favorite Animals',1239,40),
+    result('Pizza Toppings',1240,30,'Food and Drink'),
+    result('Pizza Toppings',1241,45,'Food and Drink'),
+    result('Pizza Anime',1242,30,'Anime'),
+    {...result('Dog photos',1243,25),url:'https://example.com/create/dog-1243'},
   ];
-  const results=d.webMatches(indexed,[],{query:'pizza'});
-  assert.deepEqual(results.map(x=>x.title),['Pizza Toppings','100 Pizza Restaurants']);
-  assert(results.every(x=>x.itemCount===null));
-  assert.equal(d.webMatches(indexed,[{...item('Pizza Toppings',120,123),url:indexed[0].url}],{query:'pizza'})[0].url,indexed[1].url);
-  assert.equal(d.webMatches(indexed,[],{category:'Food and Drink'}).length,0);
+  const dogs=d.webMatches(indexed,[],{query:'dog'});
+  assert(dogs.length===3);
+  assert(dogs.every(x=>x.itemCount>=15&&x.itemCount<=75&&x.title.toLowerCase().includes('dog')));
+  assert(dogs.some(x=>x.title==='Dog Breeds'&&x.itemCount===40));
+  assert(dogs.some(x=>x.title==='Dog food'&&x.itemCount===32));
+  assert(!dogs.some(x=>/waifu|nsfw|jdsf|unknown/i.test(x.title)));
+  assert.deepEqual(d.webMatches(indexed,[],{query:'dog',min:35,max:50}).map(x=>x.itemCount),[40]);
+  assert.deepEqual(d.webMatches(indexed,[],{query:'pizza'}).map(x=>x.itemCount),[45]);
+  assert(d.webMatches(indexed,[],{query:'dog',category:'Food and Drink'}).length===0);
 });
-test('search snippets that identify excluded categories are screened',()=>{
+test('only explicit published template counts are accepted',()=>{
+  assert.equal(d.publishedCount('This template has 40 images and was last modified 08/18/2024.'),40);
+  assert.equal(d.publishedCount('This template has 1,123 images.'),1123);
+  assert.equal(d.publishedCount('Dog photos 40 favorite breeds and 100 pictures'),null);
+  assert.equal(d.publishedCount('This template has 40 images. This template has 60 images.'),null);
+  assert.equal(d.publishedCount('This template has 0 images'),null);
+});
+test('gibberish, generic title-only entries and excluded category snippets are rejected',()=>{
+  const result=(title,slug,snippet)=>({titleNoFormatting:title,url:'https://tiermaker.com/create/'+slug,contentNoFormatting:snippet});
+  assert(!d.readableTitle('jdsfheiufhfer'));
+  assert(!d.readableTitle('Dog asdfasdf'));
+  assert(!d.readableTitle('Untitled Tier List'));
+  assert(d.readableTitle('Golden Retriever Breeds'));
+  assert(d.readableTitle('NBA Teams'));
   const results=[
-    {titleNoFormatting:'Characters',url:'https://tiermaker.com/create/characters-177',contentNoFormatting:'Check out our other Anime tier list templates.'},
-    {titleNoFormatting:'Classic Cars',url:'https://tiermaker.com/create/classic-cars-178',contentNoFormatting:'Rank your favorite cars'}
+    result('Cars Characters','cars-177','Check out our other Anime tier list templates. This template has 20 images.'),
+    result('Classic Cars','classic-cars-178','Rank your favorite cars. This template has 40 images.')
   ];
   assert.deepEqual(d.webMatches(results,[],{query:'cars'}).map(x=>x.title),['Classic Cars']);
 });

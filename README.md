@@ -20,9 +20,9 @@ TierFlow supports general keyword search through Google's supported Programmable
 3. Copy the public Search Engine ID from its Overview.
 4. Set `window.TIERFLOW_SEARCH_ENGINE_ID` in `search-config.js` to that ID and publish the change, or enter it in Web search settings on the site for this browser only.
 
-Search web or Enter submits the current query. Results must link to TierMaker template pages and are screened using title/URL keywords, normalized title grouping, template ID deduplication, and English title heuristics. Google may not index every template and normally does not provide item counts. When the count is unknown, selecting Check count & open validates the imported image count against the active 15–75 (or custom) range before opening the board. The manual URL importer is unrestricted. Category filtering hides web results with unknown categories if a specific category is selected.
+Once connected, typing a keyword automatically searches the indexed template pages; Search templates or Enter also submits it. Results must be genuine TierMaker create pages, match the search keywords, and have a count explicitly present in the indexed page text (e.g. the published "This template has 40 images" sentence) or a known catalog count. Results without a count, outside the selected range, or with excluded topics/gibberish titles are hidden. Counts are checked again against the actual imported images when opening the template. This uses public indexed results, not an exhaustive or live TierMaker database; some pages are not indexed or have snippets without counts. Category filtering uses known or indexed category labels, and title/NSFW/language checks are heuristic.
 
-Until the Search Engine ID is set, Search filtered web opens a SafeSearch-enabled web query in a new tab. No secret key, paid plan, or automatic TierMaker scraper is enabled.
+Until the Search Engine ID is set, the primary action opens connection settings, and the site clearly identifies the 12 entries as the starter library. External TierMaker search and pasted search cards remain available without a key.
 
 ## Catalog maintenance
 

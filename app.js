@@ -423,10 +423,10 @@ function render(){
     });
     const total = catalogState.all.length + catalogState.pasted.length;
     catalogEl.count.textContent = catalogState.loaded || total
-      ? `${items.length.toLocaleString()} matching templates · ${total.toLocaleString()} library/pasted entries`
+      ? `${items.length.toLocaleString()} starter/pasted matches · ${total.toLocaleString()} local entries`
       : 'Template library unavailable';
     if (!items.length) {
-      catalogEl.grid.innerHTML = '<div class="catalog-empty">No matches in the available library. Try widening the item range, or use Search all of TierMaker above and paste the results here.</div>';
+      catalogEl.grid.innerHTML = '<div class="catalog-empty">No matches in the starter library. Connected web search will show additional matching templates below.</div>';
       return;
     }
     catalogEl.grid.innerHTML = items.map(item => {

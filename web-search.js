@@ -14,9 +14,10 @@
     try { const local=localStorage.getItem(ID_KEY); if(local&&validId(local)) engineId=local; } catch {}
     if(!validId(engineId)) engineId='';
     field.value=engineId;
-    const updateButton=()=>{button.textContent=engineId?'Search web':'Search filtered web ↗';$('#filteredSearch').hidden=!engineId;};
+    const updateButton=()=>{button.textContent=engineId?'Search templates':'Connect search';$('#filteredSearch').hidden=false;};
     updateButton();
-    settingsStatus.textContent=engineId?'In-page web search is enabled.':'In-page web search needs a public Search Engine ID.';
+    settingsStatus.textContent=engineId?'In-page search is connected.':'Search is not connected yet. Create and save a public Search Engine ID to search beyond the starter library.';
+    $('#searchConnection').textContent=engineId?'Web search connected':'Web search not connected — starter library only';
     $('#saveSearchEngine').addEventListener('click',()=>{
       const value=field.value.trim();
       if(value&&!validId(value)){settingsStatus.textContent='Enter a valid public Search Engine ID, or clear it.';return;}
@@ -24,7 +25,7 @@
       catch {settingsStatus.textContent='Browser storage is unavailable. The site owner can configure an ID in search-config.js.';return;}
       root.location.reload();
     });
-    let enginePromise=null, liveQuery='', lastResults=[], liveMount=null, waitTimer=null;
+    let enginePromise=null, liveQuery='', lastResults=[], liveMount=null, waitTimer=null, debounceTimer=null, searchSerial=0, issuedQuery='';
     function refresh(){
       if(!liveMount) return;
       const options=catalogOptions();
@@ -35,11 +36,10 @@
       }
       if(options.max<options.min){status.textContent='Maximum items must be at least the minimum.';return;}
       const matches=discovery.webMatches(lastResults,libraryItems(),options);
-      const unknown=matches.filter(x=>x.itemCount===null).length;
-      status.textContent=`${matches.length} additional filtered matches on this page. ${unknown?unknown+' require an item-count check before opening. ':''}Results are web-indexed, not a complete TierMaker catalog.`;
+      status.textContent=`${matches.length} matching templates on this results page · ${options.min}–${Number.isFinite(options.max)?options.max:'unlimited'} items. Uncounted, duplicate and excluded results are hidden.`;
       if(!matches.length){
         const message=document.createElement('p');message.className='catalog-empty';
-        message.textContent='No additional matches on this results page. Try another keyword, the next results page, or TierMaker search.';
+        message.textContent='No eligible templates on this results page. Try the next results page, widen the item range, or use TierMaker search and paste its counted results.';
         liveMount.append(message);return;
       }
       const grid=document.createElement('div');grid.className='template-grid web-card-grid';
@@ -49,13 +49,13 @@
         const meta=document.createElement('div');meta.className='template-card-top';
         const label=document.createElement('span');label.className='template-category';label.textContent=item.category;
         const count=document.createElement('span');count.className='template-count';
-        count.textContent=item.itemCount===null?'Count to check':item.itemCount+' items';
+        count.textContent=item.itemCount+' items';
         meta.append(label,count);
         const heading=document.createElement('h2');heading.textContent=item.title;
         const preview=document.createElement('a');preview.className='web-source-link';preview.href=item.url;
         preview.target='_blank';preview.rel='noopener noreferrer';preview.textContent='Preview on TierMaker ↗';
         const open=document.createElement('button');open.type='button';open.className='btn primary load-template';
-        open.textContent=item.itemCount===null?'Check count & open →':'Open in TierFlow →';
+        open.textContent='Open in TierFlow →';
         open.addEventListener('click',()=>openTemplate(item));
         body.append(meta,heading,preview,open);card.append(body);grid.append(card);
       }
@@ -63,9 +63,10 @@
     }
     function receiveResults(name,q,promos,results,div) {
       if(name!==NAME) return false;
+      if(q&&q.trim()!==issuedQuery.trim()&&q.trim()!==liveQuery.trim())return true;
       if(waitTimer){clearTimeout(waitTimer);waitTimer=null;}
       button.disabled=false;
-      button.textContent='Search web';
+      updateButton();
       liveMount=document.createElement('div');
       // Use the documented custom result renderer. The Search Element keeps
       // its own pagination, attribution, and separate advertisements.
@@ -84,7 +85,7 @@
             const initialize=()=>{
               try{
                 root.google.search.cse.element.render({div:'webResults',tag:'searchresults-only',gname:NAME,
-                  attributes:{safeSearch:'active',webSearchSafesearch:'active',resultSetSize:'large',autoSearchOnLoad:false}});
+                  attributes:{safeSearch:'active',webSearchSafesearch:'active',resultSetSize:20,autoSearchOnLoad:false}});
                 const api=root.google.search.cse.element.getElement(NAME);
                 if(!api) throw new Error('Search Engine ID did not initialize.');
                 clearTimeout(timeout);resolve(api);
@@ -103,34 +104,47 @@
       });
       return enginePromise;
     }
-    button.addEventListener('click',async()=>{
+    async function search(){
+      clearTimeout(debounceTimer);
       const options=catalogOptions();
+      if(!engineId){settings.open=true;field.focus();return;}
       if(!options.query){$('#catalogSearch').focus();return;}
-      if(!engineId){
-        $('#filteredSearch').href=discovery.filteredSearchUrl(options.query);
-        $('#filteredSearch').click();
-        return;
-      }
       if(options.max<options.min){status.textContent='Maximum items must be at least the minimum.';section.hidden=false;return;}
+      const serial=++searchSerial;
+      clearTimeout(waitTimer);
       liveQuery=options.query;
+      issuedQuery=discovery.webQuery(liveQuery);
       liveMount?.replaceChildren();
-      liveMount=null;
+      liveMount=null;lastResults=[];
       section.hidden=false;
       status.textContent='Searching indexed TierMaker templates…';
       button.disabled=true;button.textContent='Searching…';
       try{
         const api=await loadEngine();
+        if(serial!==searchSerial)return;
         api.clearAllResults();
         waitTimer=setTimeout(()=>{
+          if(serial!==searchSerial)return;
           button.disabled=false;updateButton();
-          status.textContent='Web search has not returned results. Try again or use filtered web search.';
+          status.textContent='Web search has not returned results. Try again or use TierMaker search.';
         },18000);
-        api.execute(discovery.webQuery(liveQuery));
+        api.execute(issuedQuery);
       } catch(error){
+        if(serial!==searchSerial)return;
         if(waitTimer){clearTimeout(waitTimer);waitTimer=null;}
         status.textContent=error.message+' You can still use the TierMaker search or paste a template link.';
         button.disabled=false;updateButton();
       }
+    }
+    button.addEventListener('click',search);
+    $('#catalogSearch').addEventListener('input',()=>{
+      clearTimeout(debounceTimer);
+      if(!engineId)return;
+      const query=catalogOptions().query;
+      if(!query){searchSerial++;clearTimeout(waitTimer);liveQuery='';issuedQuery='';liveMount?.replaceChildren();section.hidden=true;button.disabled=false;updateButton();return;}
+      // Submit automatically once typing pauses; filters rerender the current
+      // results without requesting another page from the provider.
+      if(query!==liveQuery)debounceTimer=setTimeout(search,700);
     });
     return {refresh};
   }
