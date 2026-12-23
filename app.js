@@ -312,7 +312,112 @@ function render(){
   function addTier(){ if(state.tiers.length>=12)return;state.tiers.push({name:'New tier',color:palette[state.tiers.length%palette.length]});openTierEditor() }
   function saveTiers(){ document.querySelectorAll('#tierEditor input').forEach(input=>{const i=Number(input.dataset.index);if(!Number.isInteger(i)||!state.tiers[i])return;if(input.dataset.role==='name')state.tiers[i].name=input.value.trim()||`Tier ${i+1}`;if(input.dataset.role==='color')state.tiers[i].color=input.value});$('#tierDialog').close();render() }
 
+
+  // Template discovery catalog. The scheduled GitHub Action refreshes catalog.json.
+  const catalogState = { all: [], loaded: false, error: '' };
+  const catalogEl = {
+    search: $('#catalogSearch'), category: $('#categoryFilter'),
+    min: $('#minItems'), max: $('#maxItems'), sort: $('#sortCatalog'),
+    grid: $('#templateGrid'), count: $('#catalogCount')
+  };
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[char]);
+  }
+
+  function renderCatalog() {
+    if (!catalogEl.grid) return;
+    const query = catalogEl.search.value.trim().toLowerCase();
+    const category = catalogEl.category.value;
+    const min = Math.max(1, Number(catalogEl.min.value) || 1);
+    const max = catalogEl.max.value.trim() === '' ? Infinity : Number(catalogEl.max.value);
+    if (Number.isFinite(max) && max < min) {
+      catalogEl.max.setCustomValidity('Maximum must be greater than or equal to minimum.');
+      catalogEl.max.reportValidity();
+      catalogEl.count.textContent = 'Check your item-count range';
+      catalogEl.grid.innerHTML = '<div class="catalog-empty">Maximum items must be at least the minimum.</div>';
+      return;
+    }
+    catalogEl.max.setCustomValidity('');
+    let items = catalogState.all.filter(item =>
+      Number(item.itemCount) >= min &&
+      Number(item.itemCount) <= max &&
+      (!category || item.category === category) &&
+      (!query || (item.title + ' ' + item.category).toLowerCase().includes(query))
+    );
+    const sort = catalogEl.sort.value;
+    if (sort === 'largest') items.sort((a,b) => b.itemCount-a.itemCount);
+    else if (sort === 'smallest') items.sort((a,b) => a.itemCount-b.itemCount);
+    else if (sort === 'az') items.sort((a,b) => a.title.localeCompare(b.title));
+    else items.sort((a,b) => (b.score||0)-(a.score||0) || a.title.localeCompare(b.title));
+
+    catalogEl.count.textContent = catalogState.loaded
+      ? `${items.length.toLocaleString()} matching templates`
+      : 'Template library unavailable';
+    if (!items.length) {
+      catalogEl.grid.innerHTML = `<div class="catalog-empty">${catalogState.loaded ? 'No templates match these filters. Try a wider item range or another category.' : 'The catalog could not be loaded. You can still paste a TierMaker link above.'}</div>`;
+      return;
+    }
+    catalogEl.grid.innerHTML = items.map(item => {
+      const thumb = item.thumbnail
+        ? `<img src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+        : '<span class="template-placeholder" aria-hidden="true">TF</span>';
+      return `<article class="template-card">
+        <a class="template-preview" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Preview ${escapeHtml(item.title)} on TierMaker">${thumb}<span class="preview-hint">Preview source ↗</span></a>
+        <div class="template-card-body">
+          <div class="template-card-top"><span class="template-category">${escapeHtml(item.category)}</span><span class="template-count">${Number(item.itemCount).toLocaleString()} items</span></div>
+          <h2>${escapeHtml(item.title)}</h2>
+          <button class="btn primary load-template" type="button" data-url="${escapeHtml(item.url)}">Open in TierFlow <span aria-hidden="true">→</span></button>
+        </div>
+      </article>`;
+    }).join('');
+    catalogEl.grid.querySelectorAll('.load-template').forEach(button => {
+      button.addEventListener('click', () => {
+        $('#url').value = button.dataset.url;
+        importTemplate({ preventDefault() {} });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  async function loadCatalog() {
+    const refresh = $('#refreshCatalog');
+    if (refresh) { refresh.disabled = true; refresh.textContent = 'Refreshing…'; }
+    catalogEl.count.textContent = 'Loading templates…';
+    try {
+      const response = await fetch(`catalog.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Catalog request failed (HTTP ${response.status}).`);
+      const data = await response.json();
+      catalogState.all = Array.isArray(data.templates) ? data.templates : [];
+      catalogState.loaded = true;
+      catalogState.error = '';
+      const categories = [...new Set(catalogState.all.map(item => item.category).filter(Boolean))].sort();
+      const previous = catalogEl.category.value;
+      catalogEl.category.innerHTML = '<option value="">All categories</option>' +
+        categories.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if (categories.includes(previous)) catalogEl.category.value = previous;
+      const footnote = $('#catalogFootnote');
+      if (data.updatedAt) footnote.textContent = `Catalog refreshed ${new Date(data.updatedAt).toLocaleString()}. Templates are discovered from TierMaker's public category pages. Automated filters can miss unsuitable content; report inappropriate listings to TierMaker.`;
+      renderCatalog();
+    } catch (error) {
+      catalogState.loaded = false;
+      catalogState.error = error.message;
+      catalogEl.count.textContent = 'Could not load template library';
+      catalogEl.grid.innerHTML = '<div class="catalog-empty">The discovery catalog is not available yet. Use the paste-a-link importer above; the catalog will populate after its first scheduled refresh.</div>';
+    } finally {
+      if (refresh) { refresh.disabled = false; refresh.textContent = 'Refresh lists'; }
+    }
+  }
+
+  [catalogEl.search, catalogEl.category, catalogEl.min, catalogEl.max, catalogEl.sort].forEach(control => {
+    control.addEventListener('input', renderCatalog);
+    control.addEventListener('change', renderCatalog);
+  });
+
   $('#importForm').addEventListener('submit',importTemplate);$('#downloadPng').addEventListener('click',downloadTierList);$('#undo').addEventListener('click',undo);$('#skip').addEventListener('click',skip);$('#shuffle').addEventListener('click',shuffleRemaining);$('#editTiers').addEventListener('click',openTierEditor);$('#addTier').addEventListener('click',addTier);$('#saveTiers').addEventListener('click',saveTiers);
   document.addEventListener('keydown',event=>{if(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;const key=event.key.toLowerCase();const skipKey=getSkipKey();if(key===skipKey){event.preventDefault();skip();return}if(event.key>='1'&&event.key<='9'){const i=Number(event.key)-1;if(state.tiers[i]){event.preventDefault();rank(i)}return}if(key==='z'){event.preventDefault();undo();return}if(key==='s'){event.preventDefault();skip()}});
   render();
+  loadCatalog();
 })();
