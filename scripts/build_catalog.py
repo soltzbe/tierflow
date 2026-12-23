@@ -42,7 +42,7 @@ NON_ENGLISH_CATEGORY = re.compile(
     r"argentina|chile|india|philippines|saudi arabia|"
     r"united kingdom|canada)\b", re.I
 )
-NON_LATIN = re.compile(r"[^\x00-\x0247-\x7e\u00a0-\u024f]")
+NON_LATIN = re.compile(r"[^\x00-\x7f\u00a0-\u024f]")
 COUNT_PREFIX = re.compile(r"^\s*([\d,]+)\s+(.+?)\s*$")
 
 # Only include categories likely to yield broadly useful English lists.
