@@ -95,3 +95,14 @@ test('gibberish, generic title-only entries and excluded category snippets are r
   ];
   assert.deepEqual(d.webMatches(results,[],{query:'cars'}).map(x=>x.title),['Classic Cars']);
 });
+
+test('realistic indexed dog snippets yield eligible matches even with highlighted counts',()=>{
+  const results=[
+    {titleNoFormatting:'Create a Dog Breeds Tier List - TierMaker',url:'https://tiermaker.com/create/dog-breeds-6339',contentNoFormatting:'Check out our other Animals tier list templates. This template has 198 images.'},
+    {titleNoFormatting:'Create a Dog Tierlist Tier List - TierMaker',url:'https://tiermaker.com/create/dog-tierlist-19083230',content:'This template has <b>18</b>&nbsp;images and was last modified 01/21/2026.'},
+    {titleNoFormatting:'Create a Popular Dog Breeds Tier List - TierMaker',url:'https://tiermaker.com/create/popular-dog-breeds-19502684',contentNoFormatting:'This template has 17 images and was last modified 05/22/2026.'},
+    {titleNoFormatting:'Create a Dog Tier List - TierMaker',url:'https://tiermaker.com/create/dog-tier-list-17943611',contentNoFormatting:'This template has 28 images and was last modified.'}
+  ];
+  assert.deepEqual(d.webMatches(results,[],{query:'dog'}).map(x=>x.itemCount),[17,28]);
+  assert.deepEqual(d.webMatches(results,[],{query:'dog',min:20,max:30}).map(x=>x.itemCount),[28]);
+});

@@ -25,7 +25,7 @@
       catch {settingsStatus.textContent='Browser storage is unavailable. The site owner can configure an ID in search-config.js.';return;}
       root.location.reload();
     });
-    let enginePromise=null, liveQuery='', lastResults=[], liveMount=null, waitTimer=null, debounceTimer=null, searchSerial=0, issuedQuery='';
+    let enginePromise=null, liveQuery='', lastResults=[], rawResults=[], liveMount=null, waitTimer=null, debounceTimer=null, searchSerial=0, issuedQuery='';
     function refresh(){
       if(!liveMount) return;
       const options=catalogOptions();
@@ -36,7 +36,7 @@
       }
       if(options.max<options.min){status.textContent='Maximum items must be at least the minimum.';return;}
       const matches=discovery.webMatches(lastResults,libraryItems(),options);
-      status.textContent=`${matches.length} matching templates on this results page · ${options.min}–${Number.isFinite(options.max)?options.max:'unlimited'} items. Uncounted, duplicate and excluded results are hidden.`;
+      status.textContent=`${matches.length} of ${lastResults.length} indexed templates match on this page · ${options.min}–${Number.isFinite(options.max)?options.max:'unlimited'} items. Uncounted, duplicate and excluded results are hidden.`;
       if(!matches.length){
         const message=document.createElement('p');message.className='catalog-empty';
         message.textContent='No eligible templates on this results page. Try the next results page, widen the item range, or use TierMaker search and paste its counted results.';
@@ -61,19 +61,35 @@
       }
       liveMount.append(grid);
     }
-    function receiveResults(name,q,promos,results,div) {
+    function receiveResults(name,q,promos,results) {
       if(name!==NAME) return false;
       if(q&&q.trim()!==issuedQuery.trim()&&q.trim()!==liveQuery.trim())return true;
+      rawResults=Array.from(results||[]);
+      // Let the Search Element render its results first. Its documented
+      // rendered callback exposes the formatted titles, links and snippets.
+      return false;
+    }
+    function receiveRendered(name,q,promos,resultElts) {
+      if(name!==NAME || !liveQuery) return;
+      if(q&&q.trim()!==issuedQuery.trim()&&q.trim()!==liveQuery.trim())return;
       if(waitTimer){clearTimeout(waitTimer);waitTimer=null;}
-      button.disabled=false;
-      updateButton();
-      liveMount=document.createElement('div');
-      // Use the documented custom result renderer. The Search Element keeps
-      // its own pagination, attribution, and separate advertisements.
-      div.replaceChildren(liveMount);
-      lastResults=Array.isArray(results)?results:[];
+      button.disabled=false;updateButton();
+      const elements=Array.from(resultElts||[]);
+      const rows=elements.length?elements:Array.from(document.querySelectorAll('#webResults .gsc-webResult.gsc-result'));
+      // The structured result fields can omit formatting or use a different
+      // snippet than the displayed result. Prefer the visible provider text.
+      lastResults=rows.length?rows.map((el,index)=>{
+        const raw=rawResults[index]||{};
+        const link=el.querySelector('a.gs-title');
+        const snippet=el.querySelector('.gs-snippet');
+        return {
+          url:link?.href||raw.url||'',
+          titleNoFormatting:link?.textContent||raw.titleNoFormatting||raw.title||'',
+          contentNoFormatting:snippet?.textContent||raw.contentNoFormatting||raw.content||''
+        };
+      }):rawResults;
+      liveMount=$('#webMatchesGrid');
       refresh();
-      return true;
     }
     function loadEngine(){
       if(enginePromise) return enginePromise;
@@ -94,7 +110,7 @@
             if(document.readyState==='complete') initialize();
             else root.google.setOnLoadCallback(initialize,true);
           },
-          searchCallbacks:{web:{ready:receiveResults}}
+          searchCallbacks:{web:{ready:receiveResults,rendered:receiveRendered}}
         };
         const script=document.createElement('script');
         script.src='https://cse.google.com/cse.js?'+new URLSearchParams({cx:engineId});
@@ -115,7 +131,7 @@
       liveQuery=options.query;
       issuedQuery=discovery.webQuery(liveQuery);
       liveMount?.replaceChildren();
-      liveMount=null;lastResults=[];
+      liveMount=null;lastResults=[];rawResults=[];
       section.hidden=false;
       status.textContent='Searching indexed TierMaker templates…';
       button.disabled=true;button.textContent='Searching…';

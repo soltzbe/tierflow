@@ -83,7 +83,7 @@
   }
   function webQuery(query) {
     return String(query || '').trim().slice(0,160) +
-      ' site:tiermaker.com/create/ "This template has" images -anime -manga -waifu -waifus -husbando -hentai -nsfw -porn -lewd -onlyfans -genshin';
+      ' site:tiermaker.com/create/ "This template has" images -anime -manga -waifu -nsfw -hentai';
   }
   function filteredSearchUrl(query) {
     return 'https://www.google.com/search?' + new URLSearchParams({
@@ -118,7 +118,7 @@
       const title = cleanTitle(result?.titleNoFormatting || result?.title || '');
       const item = known.get(id);
       const key = titleKey(title);
-      const snippet=String(result?.contentNoFormatting||result?.content||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ');
+      const snippet=String(result?.contentNoFormatting||result?.content||'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;|&#xa0;/gi,' ').replace(/\s+/g,' ');
       const badSnippet=/\b(nsfw|hentai|waifus?|husbandos?|explicit content|pornography)\b|\b(?:other|category|more)\s+(?:anime|manga)\b/i.test(snippet);
       const itemCount=publishedCount(snippet)??item?.itemCount??null;
       const resultCategory=item?.category||webCategory(snippet);
