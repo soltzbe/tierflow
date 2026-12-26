@@ -144,3 +144,23 @@ body.gsc-overflow-hidden{overflow:visible!important}
 
 /* Extra scrolling room when the last queue row reaches the viewport edge. */
 .workspace{padding-bottom:calc(clamp(48px, 8vh, 88px) + env(safe-area-inset-bottom, 0px))}
+
+/* Mobile: voting first and board below. Keep the desktop two-column layout. */
+.live-layout{grid-template-areas:"board vote"}
+.board-wrap{grid-area:board}
+.vote-panel{grid-area:vote}
+@media(max-width:900px){
+  .live-layout{grid-template-areas:"vote" "board"}
+  .vote-panel{border-top:0;border-bottom:1px solid var(--line)}
+  .board-wrap,.queue-wrap{overflow-anchor:none}
+  .item-meta{min-height:52px;align-content:center}
+  .vote-panel-inner{padding:14px 16px 14px}
+  .vote-panel h2{margin-bottom:10px;font-size:20px;text-align:center}
+  .imagebox{width:min(216px,55vw);height:min(216px,55vw)}
+  .tier-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
+  .tier-btn{height:44px;line-height:44px}
+}
+@media(max-width:900px) and (min-width:621px){.tier-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#refreshCatalog[hidden]{display:none!important}
+
+@media(max-width:900px){.heading-copy{min-width:0;max-width:100%}.source{max-width:100%}}

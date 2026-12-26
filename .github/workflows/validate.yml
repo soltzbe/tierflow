@@ -34,4 +34,5 @@ jobs:
           node --check web-search.js
           node --check search-config.js
           node --check item-names.js
+          node --check tier-editor.js
           node --test tests/*.test.js

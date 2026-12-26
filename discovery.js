@@ -143,6 +143,21 @@
     if (sort==='smallest') matches.sort((a,b)=>a.itemCount-b.itemCount);
     return matches;
   }
+  function suggestionOrder(items,recent=[],random=Math.random) {
+    const previouslySeen=new Set(recent.map(templateUrl).filter(Boolean));
+    const urls=[...new Set(items.map(item=>templateUrl(item.url)).filter(Boolean))];
+    for(let i=urls.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[urls[i],urls[j]]=[urls[j],urls[i]];}
+    return urls.sort((a,b)=>Number(previouslySeen.has(a))-Number(previouslySeen.has(b)));
+  }
+  function pickSuggestions(items,{order=[],completed=[],sort='recommended',limit=9}={}) {
+    const done=new Set(completed.map(templateUrl).filter(Boolean));
+    const available=items.filter(item=>!done.has(templateUrl(item.url)));
+    if(sort==='recommended'){
+      const byUrl=new Map(order.map((url,i)=>[url,i]));
+      available.sort((a,b)=>(byUrl.get(a.url)??Infinity)-(byUrl.get(b.url)??Infinity));
+    }
+    return available.slice(0,limit);
+  }
   function defaultTiers(palette) {
     return ['S','A','B','C','D','F'].map((name,i)=>({name,color:palette[i%palette.length]}));
   }
@@ -176,7 +191,7 @@
     }
     return entries;
   }
-  const api = {searchUrl, filteredSearchUrl, webQuery, webMatches, publishedCount, readableTitle, templateUrl, cleanItem, matching, parseCard, fromClipboard, isAllowed, defaultTiers};
+  const api = {searchUrl, filteredSearchUrl, webQuery, webMatches, publishedCount, readableTitle, templateUrl, cleanItem, matching, parseCard, fromClipboard, isAllowed, defaultTiers, suggestionOrder, pickSuggestions};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TierFlowDiscovery = api;
 })(typeof window === 'undefined' ? globalThis : window);

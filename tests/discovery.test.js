@@ -114,3 +114,18 @@ test('hidden starter suggestions do not suppress matching web results',()=>{
   assert.deepEqual(d.webMatches([result],[known],{query:'dog',visibleLibrary:[]}).map(x=>x.itemCount),[30]);
   assert.deepEqual(d.webMatches([result],[known],{query:'dog',visibleLibrary:[known]}),[]);
 });
+
+test('rotating suggestions avoid recent cards and skip completed ones',()=>{
+  const candidates=Array.from({length:12},(_,i)=>({title:'Topic '+i,url:'https://tiermaker.com/create/topic-'+(100+i),itemCount:30,category:'Random'}));
+  const recent=candidates.slice(0,3).map(x=>x.url),done=[candidates[3].url];
+  const order=d.suggestionOrder(candidates,recent,()=>0.5);
+  assert(order.slice(0,9).every(url=>!recent.includes(url)));
+  const selected=d.pickSuggestions(candidates,{order,completed:done,limit:5});
+  assert.equal(selected.length,5);assert(selected.every(x=>!recent.includes(x.url)&&!done.includes(x.url)));
+  assert.deepEqual(d.pickSuggestions(candidates,{order,completed:done,limit:5}),selected);
+  assert.deepEqual(d.pickSuggestions(candidates,{order,completed:done,sort:'az',limit:2}),candidates.slice(0,2));
+});
+test('expanded catalog contains many eligible, unique suggestions beyond the original library',()=>{
+  const eligible=d.matching(catalog.templates,{min:15,max:75});
+  assert(eligible.length>=35);assert.equal(new Set(eligible.map(x=>x.url)).size,eligible.length);
+});

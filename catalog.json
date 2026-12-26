@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-22T00:00:00Z",
-  "source": "Manually curated links with item counts observed on public TierMaker listings.",
-  "templateCount": 12,
+  "updatedAt": "2026-12-26T00:00:00Z",
+  "source": "Manually selected public template links and published image counts from indexed TierMaker listings.",
+  "templateCount": 50,
   "templates": [
     {
       "title": "Stranger Things Characters (S1-5) S5 SPOILERS",
@@ -98,7 +98,325 @@
       "category": "Holidays",
       "thumbnail": "",
       "score": 80
+    },
+    {
+      "title": "NFL Teams (2026 Logos)",
+      "url": "https://tiermaker.com/create/nfl-teams-2022-commanders-updated-18028",
+      "itemCount": 32,
+      "category": "Sports",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "NBA Teams",
+      "url": "https://tiermaker.com/create/nba-teams-tier-list-17501616",
+      "itemCount": 30,
+      "category": "NBA",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "MLB Teams",
+      "url": "https://tiermaker.com/create/mlb-teams-16202747",
+      "itemCount": 30,
+      "category": "MLB",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "NHL Teams",
+      "url": "https://tiermaker.com/create/2025-26-nhl-teams-18727652",
+      "itemCount": 32,
+      "category": "NHL",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Premier League Clubs",
+      "url": "https://tiermaker.com/create/premier-league-clubs-17531941",
+      "itemCount": 20,
+      "category": "Football (Soccer)",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "2026 F1 drivers",
+      "url": "https://tiermaker.com/create/2026-f1-drivers-19693525",
+      "itemCount": 22,
+      "category": "Formula 1",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Nintendo Consoles",
+      "url": "https://tiermaker.com/create/nintendo-consoles-19534536",
+      "itemCount": 35,
+      "category": "Nintendo",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "TV Comedies",
+      "url": "https://tiermaker.com/create/tv-comedies-19593920",
+      "itemCount": 28,
+      "category": "TV",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "TV Shows (2000-2020)",
+      "url": "https://tiermaker.com/create/tv-shows-2000-2020-18175539",
+      "itemCount": 27,
+      "category": "TV",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Snacks",
+      "url": "https://tiermaker.com/create/snacks-18833027",
+      "itemCount": 39,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Cereal",
+      "url": "https://tiermaker.com/create/the-ultimate-cereal-tier-list-15231482",
+      "itemCount": 37,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Fast Food Restaurants",
+      "url": "https://tiermaker.com/create/fast-food-restaurants-18370082",
+      "itemCount": 38,
+      "category": "Fast Food",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Pizza Toppings (Over 40 Toppings!)",
+      "url": "https://tiermaker.com/create/pizza-toppings-over-40-toppings-16964958",
+      "itemCount": 43,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Ice Cream Flavors",
+      "url": "https://tiermaker.com/create/ice-cream-flavors-17118976",
+      "itemCount": 63,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Chocolate Bars",
+      "url": "https://tiermaker.com/create/chocolate-bars-19716845",
+      "itemCount": 38,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Fruits",
+      "url": "https://tiermaker.com/create/fruits-19667217",
+      "itemCount": 40,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Best Vegetables",
+      "url": "https://tiermaker.com/create/best-vegetables--19573091",
+      "itemCount": 29,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Breakfast Foods",
+      "url": "https://tiermaker.com/create/breakfast-foods-19825576",
+      "itemCount": 49,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Dog Breeds",
+      "url": "https://tiermaker.com/create/dog-breeds-15315828",
+      "itemCount": 40,
+      "category": "Animals",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Cat Breeds",
+      "url": "https://tiermaker.com/create/cat-breeds-17755192",
+      "itemCount": 57,
+      "category": "Animals",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Birds of Paradise",
+      "url": "https://tiermaker.com/create/birds-of-paradise-19790657",
+      "itemCount": 39,
+      "category": "Animals",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "All 50 US States",
+      "url": "https://tiermaker.com/create/50-states-16262847",
+      "itemCount": 50,
+      "category": "Geography & Maps",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "European Countries",
+      "url": "https://tiermaker.com/create/european-countries-17776628",
+      "itemCount": 51,
+      "category": "Geography & Maps",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "UK National Parks",
+      "url": "https://tiermaker.com/create/uk-national-parks-19804940",
+      "itemCount": 15,
+      "category": "United Kingdom",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Board Games",
+      "url": "https://tiermaker.com/create/board-games-17805124",
+      "itemCount": 16,
+      "category": "Board Games",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Video Game Consoles (2026)",
+      "url": "https://tiermaker.com/create/video-game-consoles-2026-18557843",
+      "itemCount": 26,
+      "category": "Video Games",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Mainline Mario Games",
+      "url": "https://tiermaker.com/create/mainline-mario-games-17345213",
+      "itemCount": 21,
+      "category": "Video Games",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Minecraft Mobs",
+      "url": "https://tiermaker.com/create/minecraft-mobs-19164162",
+      "itemCount": 48,
+      "category": "Minecraft",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Music Genres",
+      "url": "https://tiermaker.com/create/music-genres-580163",
+      "itemCount": 40,
+      "category": "Music",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Horror Movie Villains",
+      "url": "https://tiermaker.com/create/horror-movie-villains-17105671",
+      "itemCount": 64,
+      "category": "Characters",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Car Brands",
+      "url": "https://tiermaker.com/create/car-brands-18048936",
+      "itemCount": 24,
+      "category": "Cars & Racing",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Shoe Brands",
+      "url": "https://tiermaker.com/create/shoe-brands-33340",
+      "itemCount": 16,
+      "category": "Clothing & Shoes",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "School Subjects",
+      "url": "https://tiermaker.com/create/school-subjects-18898384",
+      "itemCount": 16,
+      "category": "Random",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Social Media Apps",
+      "url": "https://tiermaker.com/create/social-media-apps-ranking-19340540",
+      "itemCount": 20,
+      "category": "Technology",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Amusement Parks",
+      "url": "https://tiermaker.com/create/amusement-parks-16038315",
+      "itemCount": 34,
+      "category": "Theme Parks & Rides",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Amusement Park Rides & Attractions",
+      "url": "https://tiermaker.com/create/favorite-amusement-park-rides-and-attractions-19780549",
+      "itemCount": 17,
+      "category": "Theme Parks & Rides",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Companion & Toy Dogs",
+      "url": "https://tiermaker.com/create/companion-and-toy-dogs-19697797",
+      "itemCount": 29,
+      "category": "Animals",
+      "thumbnail": "",
+      "score": 70
+    },
+    {
+      "title": "Pizza Chains",
+      "url": "https://tiermaker.com/create/pizza-17908364",
+      "itemCount": 16,
+      "category": "Food and Drink",
+      "thumbnail": "",
+      "score": 70
     }
   ],
-  "crawlWarnings": []
+  "crawlWarnings": [],
+  "previousStarterUrls": [
+    "https://tiermaker.com/create/stranger-things-characters-s1-5-18790557",
+    "https://tiermaker.com/create/disney-animated-canon--685276",
+    "https://tiermaker.com/create/every-marvel-film--327118",
+    "https://tiermaker.com/create/all-godzilla-designs-1954-2024-172454",
+    "https://tiermaker.com/create/horror-movies-231504",
+    "https://tiermaker.com/create/superhero-movies-474971",
+    "https://tiermaker.com/create/jewish---israeli-foods-748504",
+    "https://tiermaker.com/create/should-you-go-to-synagogue-on-this-jewish-holiday--18751513",
+    "https://tiermaker.com/create/jewish-desserts-18098674",
+    "https://tiermaker.com/create/ashkenazi-jewish-food-19334728",
+    "https://tiermaker.com/create/jewish-holidays-18098225",
+    "https://tiermaker.com/create/jewish-israeli-holidays-16651486"
+  ]
 }
